@@ -1,1 +1,32 @@
-# scs-ops
+# SCS Operations — SOP app (versi 2)
+
+## Cara membuka / How to open
+**Paling mudah:** buka `dist/scs-ops.html` (satu file, semua sudah di dalamnya).
+- Komputer: klik dua kali file → terbuka di Chrome/Edge.
+- Android: simpan file ke HP → buka dengan Chrome (Files → scs-ops.html → Chrome).
+- iPhone: Safari tidak bisa membuka file HTML lokal dengan baik → pakai cara "hosting" di bawah.
+
+**Mode offline penuh + pasang di layar utama HP (disarankan):** folder ini perlu dibuka lewat alamat web.
+- Di komputer untuk coba: `python3 -m http.server 8765` di folder ini → buka http://localhost:8765
+- Untuk HP: hosting gratis (mis. GitHub Pages) — hanya dilakukan setelah Anda setuju.
+
+## Di HP sebagai aplikasi (iPhone & Android)
+Aplikasi ini adalah "web app" yang bisa dipasang: ikon di layar utama, layar penuh, jalan offline.
+Syaratnya: folder ini harus ada di alamat https (hosting gratis, mis. GitHub Pages — setelah Anda setuju).
+- iPhone: buka alamatnya di **Safari** → tombol Bagikan → **Tambahkan ke Layar Utama**.
+- Android: buka di **Chrome** → menu ⋮ → **Instal aplikasi**.
+Di HP, "Ekspor PDF" dan "Unduh backup" membuka menu Bagikan (simpan ke File/Drive, kirim WhatsApp/email).
+Panduan yang sama ada di dalam aplikasi: menu **Backup → Pasang di HP**.
+
+## Isi
+- `index.html`, `app.js`, `app.css`, `pdf.js`, `i18n.js`, `defaults.js`, `sw.js` — aplikasi
+- `vendor/jspdf.umd.min.js` — pembuat PDF (gratis, lisensi MIT)
+- `dist/scs-ops.html` — versi satu file (`node build.mjs` untuk membuat ulang)
+- `example-output/` — proyek contoh: PDF (ID & EN), file backup, tangkapan layar
+- `tests/e2e.cjs` — uji otomatis 5 langkah; `tests/mobile.cjs` — uji HP (server di :8765)
+- `icons/` — ikon aplikasi untuk iPhone & Android
+
+## Data
+Data tersimpan hanya di perangkat (browser). Buat backup rutin di menu **Backup**.
+Untuk melihat proyek contoh: Backup → Pulihkan → pilih `example-output/CONTOH-backup.json`.
+Semua isi SOP, K3 dan izin bertanda **[VERIFY]** sampai disetujui orang yang kompeten (menu **Template**).
