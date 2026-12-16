@@ -2,7 +2,7 @@
 // Run after tests/e2e.cjs (uses its backup file). Server on :8765.
 const { chromium, devices } = require('playwright');
 const fs = require('fs'); const path = require('path');
-const BASE = 'http://localhost:8765/'; const OUT = path.join(__dirname, '..', 'example-output');
+const BASE = process.env.BASE || 'http://localhost:8765/'; const OUT = path.join(__dirname, '..', 'example-output');
 const BK = path.join(OUT, 'CONTOH-backup.json');
 let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 
@@ -20,7 +20,8 @@ let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); i
   const man = await cdp.send('Page.getAppManifest');
   ok(man.errors.length === 0 && /SCS Operations/.test(man.data), 'Android: app manifest loads without errors');
   for (const f of ['icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png']) {
-    const r = await ap.request.get(BASE + f); ok(r.ok() && r.headers()['content-type'].includes('png'), 'Icon available: ' + f);
+    const r = await ap.evaluate(async (u) => { const x = await fetch(u); return { ok: x.ok, type: x.headers.get('content-type') || '' }; }, BASE + f);
+    ok(r.ok && r.type.includes('png'), 'Icon available: ' + f);
   }
   // restore the example project and check share sheet use for the PDF
   await ap.goto(BASE + 'index.html#/backup'); ap.on('dialog', (d) => d.accept());

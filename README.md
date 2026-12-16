@@ -1,5 +1,8 @@
 # SCS Operations — SOP app (versi 2)
 
+## Alamat aplikasi / App address
+**https://vinkane30.github.io/scs-ops/** — buka di HP lalu pasang (lihat di bawah).
+
 ## Cara membuka / How to open
 **Paling mudah:** buka `dist/scs-ops.html` (satu file, semua sudah di dalamnya).
 - Komputer: klik dua kali file → terbuka di Chrome/Edge.
@@ -12,7 +15,7 @@
 
 ## Di HP sebagai aplikasi (iPhone & Android)
 Aplikasi ini adalah "web app" yang bisa dipasang: ikon di layar utama, layar penuh, jalan offline.
-Syaratnya: folder ini harus ada di alamat https (hosting gratis, mis. GitHub Pages — setelah Anda setuju).
+Alamatnya: https://vinkane30.github.io/scs-ops/ (GitHub Pages, gratis). Kode aplikasi publik; data proyek tetap di HP masing-masing.
 - iPhone: buka alamatnya di **Safari** → tombol Bagikan → **Tambahkan ke Layar Utama**.
 - Android: buka di **Chrome** → menu ⋮ → **Instal aplikasi**.
 Di HP, "Ekspor PDF" dan "Unduh backup" membuka menu Bagikan (simpan ke File/Drive, kirim WhatsApp/email).
@@ -23,7 +26,7 @@ Panduan yang sama ada di dalam aplikasi: menu **Backup → Pasang di HP**.
 - `vendor/jspdf.umd.min.js` — pembuat PDF (gratis, lisensi MIT)
 - `dist/scs-ops.html` — versi satu file (`node build.mjs` untuk membuat ulang)
 - `example-output/` — proyek contoh: PDF (ID & EN), file backup, tangkapan layar
-- `tests/e2e.cjs` — uji otomatis 5 langkah; `tests/mobile.cjs` — uji HP (server di :8765)
+- `tests/e2e.cjs` — uji otomatis 5 langkah; `tests/mobile.cjs` — uji HP (server lokal di :8765, atau `BASE=https://vinkane30.github.io/scs-ops/` untuk menguji versi online)
 - `icons/` — ikon aplikasi untuk iPhone & Android
 
 ## Data
