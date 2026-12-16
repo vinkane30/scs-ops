@@ -5,7 +5,7 @@
   const I18N = window.SCS_I18N;
   const DEFAULTS = window.SCS_DEFAULTS;
   const STEPS = [1, 2, 3, 4, 5];
-  const MIN_SURVEY_PHOTOS = 2;
+  const APP_VERSION = 'v3 · 2026-12-16';
   const SERVICES = ['solar', 'building', 'deep'];
   const CATS = ['safety', 'drone', 'tools', 'chem', 'permit', 'insurance'];
   const ROLES = ['supervisor', 'pilot', 'spotter', 'cleaner', 'rope', 'gondola', 'hse', 'other'];
@@ -27,6 +27,7 @@
   /* ---------- state ---------- */
   const S = { settings: null, projects: {}, route: { view: 'home' } };
   const lang = () => (S.settings && S.settings.lang) || 'id';
+  const P = () => S.settings.params;
   function t(key, vars) {
     let s = (I18N[lang()] && I18N[lang()][key]) || I18N.id[key] || key;
     if (vars) Object.keys(vars).forEach((k) => { s = s.split('{' + k + '}').join(vars[k]); });
@@ -123,7 +124,7 @@
       if (!(Number(p.survey.area) > 0)) m.push(blank(p.survey.area) ? t('m_field', { f: t('area') }) : t('m_area'));
       need('survey.access', 'access'); need('survey.water', 'water'); need('survey.power', 'power');
       need('survey.hazards', 'hazards'); need('survey.chemicals', 'chemicals');
-      const c = (p.survey.photos || []).length; if (c < MIN_SURVEY_PHOTOS) m.push(t('m_photos', { n: MIN_SURVEY_PHOTOS, c: c }));
+      const c = (p.survey.photos || []).length; const mp = Number(P().minPhotos) || 0; if (c < mp) m.push(t('m_photos', { n: mp, c: c }));
       need('survey.surveyor', 'surveyor'); need('survey.surveyDate', 'surveyDate');
     } else if (step === 2) {
       const s = p.schedule;
@@ -131,11 +132,10 @@
       if (s.startDate && s.endDate && s.endDate < s.startDate) m.push(t('m_endBeforeStart'));
       if (s.endDate && s.backupDate && s.backupDate <= s.endDate) m.push(t('m_backupAfter'));
       const crew = s.crew || [];
-      if (crew.length < 2) m.push(t('m_crewMin', { n: 2 }));
+      const mc = Number(P().minCrew) || 0; if (crew.length < mc) m.push(t('m_crewMin', { n: mc }));
       if (crew.some((c) => blank(c.name) || blank(c.role))) m.push(t('m_crewIncomplete'));
       const roles = crew.filter((c) => !blank(c.name)).map((c) => c.role);
-      if (!roles.includes('supervisor')) m.push(t('m_role', { r: t('role_supervisor') }));
-      if (p.service === 'solar' && !roles.includes('pilot')) m.push(t('m_role', { r: t('role_pilot') }));
+      (P().roles[p.service] || []).forEach((rl) => { if (!roles.includes(rl)) m.push(t('m_role', { r: t('role_' + rl) })); });
       const tasks = s.tasks || [];
       if (!tasks.length) m.push(t('m_tasks'));
       else if (tasks.some((x) => blank(x.text) || blank(x.who))) m.push(t('m_taskIncomplete'));
@@ -151,13 +151,14 @@
       need('job.checkTime', 'checkTime');
       if (blank(j.wind)) m.push(t('m_wind'));
       need('job.weather', 'weather');
+      if (windHigh(p)) m.push(t('m_windHigh', { w: j.wind, l: windLimit(p) }));
       const unanswered = j.stopItems.filter((it) => !j.stopAns[it.k]).length;
       if (unanswered) m.push(t('m_stopAnswer', { c: unanswered }));
       j.stopItems.forEach((it) => { if (j.stopAns[it.k] === 'present') m.push(t('m_stopActive', { i: itemText(it) })); });
       need('job.briefTime', 'briefTime'); need('job.briefedBy', 'briefedBy');
       j.briefItems.forEach((it) => { if (it.req && !j.briefDone[it.k]) m.push(t('m_brief', { i: itemText(it) })); });
       const att = (p.schedule.crew || []).filter((c) => j.att[c.id]).length;
-      if (att < 2) m.push(t('m_attendees'));
+      const ma = Number(P().minAttendees) || 0; if (att < ma) m.push(t('m_attendees', { n: ma }));
       j.sop.forEach((it) => { if (it.req && !j.sopDone[it.k]) m.push(t('m_sop', { i: itemText(it) })); });
       if (!j.incidents.length && !j.noIncidents) m.push(t('m_incident'));
       if (j.incidents.some((x) => blank(x.type) || blank(x.desc) || blank(x.action))) m.push(t('m_incIncomplete'));
@@ -171,6 +172,8 @@
     }
     return m;
   }
+  const windLimit = (p) => Number((P().wind || {})[p.service]) || 0;
+  const windHigh = (p) => windLimit(p) > 0 && !blank(p.job.wind) && Number(p.job.wind) > windLimit(p);
   function unlocked(p, step) { for (let s = 1; s < step; s++) { if (!p.done[s] || validate(p, s).length) return false; } return true; }
   function currentStep(p) { for (const s of STEPS) { if (!p.done[s]) return s; } return 6; }
   const isComplete = (p) => STEPS.every((s) => p.done[s] && !validate(p, s).length);
@@ -223,18 +226,18 @@
     document.querySelectorAll('nav.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.view === r.view || (r.view === 'project' && a.dataset.view === 'home')));
     if (r.view === 'project' && S.projects[r.id]) m.innerHTML = viewProject(S.projects[r.id], r.step);
     else if (r.view === 'templates') m.innerHTML = viewTemplates();
-    else if (r.view === 'backup') { m.innerHTML = viewBackup(); fillBackupInfo(); }
+    else if (r.view === 'settings') { m.innerHTML = viewSettings(); fillBackupInfo(); }
     else m.innerHTML = viewHome();
     initSignature();
   }
   // Re-render while keeping focus, cursor and scroll position.
   function rerender() {
     setTimeout(() => {
-      const a = document.activeElement; const key = a && (a.dataset.b || a.dataset.t);
+      const a = document.activeElement; const key = a && (a.dataset.b || a.dataset.t || a.dataset.s);
       const sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
       const y = window.scrollY; render(); window.scrollTo(0, y);
       if (key) {
-        const el = document.querySelector('[data-b="' + CSS.escape(key) + '"],[data-t="' + CSS.escape(key) + '"]');
+        const el = document.querySelector('[data-b="' + CSS.escape(key) + '"],[data-t="' + CSS.escape(key) + '"],[data-s="' + CSS.escape(key) + '"]');
         if (el) { el.focus({ preventScroll: true }); try { if (sel && el.setSelectionRange) el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* not a text field */ } }
       }
     }, 0);
@@ -269,7 +272,17 @@
       '<div class="field"><label for="np_svc">' + esc(t('service')) + ' <span class="req">*</span></label><select id="np_svc" name="service" required>' + opts(SERVICES, 'svc_', '', true) + '</select></div>' +
       '<label class="check"><input type="checkbox" name="example"> ' + esc(t('markExample')) + '</label>' +
       '<div class="row"><button class="btn primary" type="submit">' + esc(t('create')) + '</button><button class="btn" type="button" data-act="toggle-new">' + esc(t('cancel')) + '</button></div></form>' +
-      (cards ? '<div class="plist">' + cards + '</div>' : '<p class="empty">' + esc(t('noProjects')) + '</p>');
+      backupReminder() +
+      (cards ? '<div class="plist">' + cards + '</div>' : '<p class="empty">' + esc(t('noProjects')) + '</p>') +
+      (list.some((p) => isDemo(p)) ? '' : card('🎬 ' + esc(list.length ? t('demoTitle') : t('firstTime') + ' ' + t('demoTitle')), '<p class="muted">' + esc(t('demoIntro')) + '</p><button class="btn primary big" data-act="demo-load">' + esc(t('loadDemo')) + '</button>', 'democard')) +
+      '<details class="card guide"' + (list.length ? '' : ' open') + '><summary>📘 ' + esc(t('guideTitle')) + '</summary><ol>' + I18N[lang()].guide.map((g) => '<li>' + esc(g) + '</li>').join('') + '</ol></details>';
+  }
+  const isDemo = (p) => String(p.id).startsWith('demo-');
+  function backupReminder() {
+    const real = Object.values(S.projects).filter((p) => !p.example).length; if (!real) return '';
+    const lb = S.settings.lastBackup; const days = lb ? Math.floor((Date.now() - lb) / 86400000) : null;
+    if (days != null && days < 7) return '';
+    return '<div class="remind">💾 ' + esc(days == null ? t('backupNever') : t('backupReminder', { d: days })) + ' <button class="btn small" data-act="backup">' + esc(t('backupNow')) + '</button></div>';
   }
 
   /* ---------- project ---------- */
@@ -287,12 +300,14 @@
     else h += '<h3>✓ ' + esc(t('allDone')) + '</h3>';
     if (done) {
       h += '<p class="okmsg">✓ ' + esc(t(step === 5 ? 'completed' : 'stepDone')) + (p.doneAt[step] ? ' · ' + new Date(p.doneAt[step]).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID') : '') + '</p>';
-      h += '<button class="btn" data-act="reopen" data-step="' + step + '">' + esc(t('reopen')) + '</button>';
+      h += isEditing(p, step) ? '<button class="btn primary big" data-act="edit-done">' + esc(t('editDone')) + '</button>'
+        : '<button class="btn big" data-act="edit-step">' + esc(t('editStep')) + '</button>';
     } else {
       h += '<button class="btn primary big" data-act="complete" data-step="' + step + '"' + (miss.length ? ' disabled' : '') + '>' + esc(t(step === 5 ? 'finishProject' : 'completeStep')) + '</button>';
     }
     return h + '</section>';
   }
+  const isEditing = (p, step) => S.editing && S.editing.id === p.id && S.editing.step === step;
   function stopActive(p) { return p.job.stopItems.filter((it) => p.job.stopAns[it.k] === 'present'); }
 
   function viewProject(p, step) {
@@ -300,20 +315,32 @@
     const miss = validate(p, step).length;
     let h = '<div class="phead"><a href="#/" class="back">← ' + esc(t('projects')) + '</a>' +
       '<h2>' + esc(p.name) + (p.example ? ' <span class="pill ex">' + esc(t('example')) + '</span>' : '') + '</h2>' +
-      '<div class="muted">' + esc(t('svc_' + p.service)) + (p.survey.client ? ' · ' + esc(p.survey.client) : '') + '</div></div>';
+      '<div class="muted">' + esc(t('svc_' + p.service)) + (p.survey.client ? ' · ' + esc(p.survey.client) : '') + '</div>' +
+      '<button class="btn small" data-act="proj-panel">⚙️ ' + esc(t('editProject')) + '</button></div>';
+    if (S.projPanel === p.id) h += projPanel(p);
     if (p.example) h += '<div class="exbanner">' + esc(t('exampleLong')) + '</div>';
     if (stopActive(p).length) h += '<div class="stopbanner">⛔ ' + esc(t('stopBanner')) + '</div>';
     h += stepperHTML(p, step);
-    h += '<h2 class="steph">' + esc(t('step')) + ' ' + step + ': ' + esc(t('step' + step)) + (miss && unlocked(p, step) && !p.done[step] ? ' <a class="chip" href="#gate" data-act="jump-gate">' + miss + ' ↓</a>' : '') + '</h2>';
+    const ed = isEditing(p, step);
+    h += '<h2 class="steph">' + esc(t('step')) + ' ' + step + ': ' + esc(t('step' + step)) + (miss && unlocked(p, step) && (!p.done[step] || ed) ? ' <a class="chip" href="#gate" data-act="jump-gate">' + miss + ' ↓</a>' : '') +
+      (p.done[step] && !ed && unlocked(p, step) ? ' <button class="btn small" data-act="edit-step">✏️ ' + esc(t('edit')) + '</button>' : '') + '</h2>';
+    if (ed) h += '<div class="editbar">✏️ ' + esc(t('editing')) + ' <button class="btn small primary" data-act="edit-done">' + esc(t('editDone')) + '</button></div>';
     if (!unlocked(p, step)) {
       let first = 1; while (first < step && p.done[first] && !validate(p, first).length) first++;
       return h + '<section class="card locked"><p>🔒 ' + esc(t('locked')) + '</p><a class="btn primary" href="#/p/' + p.id + '/' + first + '">' + esc(t('step')) + ' ' + first + ': ' + esc(t('step' + first)) + ' →</a></section>';
     }
-    h += '<fieldset class="stepbody"' + (p.done[step] ? ' disabled' : '') + '>' + [null, step1, step2, step3, step4, step5][step](p) + '</fieldset>';
+    h += '<fieldset class="stepbody"' + (p.done[step] && !ed ? ' disabled' : '') + '>' + [null, step1, step2, step3, step4, step5][step](p) + '</fieldset>';
     h += gateHTML(p, step);
     if (step === 5) h += pdfCard(p);
-    h += '<p class="danger-zone"><button class="btn link danger" data-act="del-project">' + esc(t('delete')) + ' ' + esc(t('projects').toLowerCase()) + '</button></p>';
     return h;
+  }
+  function projPanel(p) {
+    return card('⚙️ ' + esc(t('editProject')),
+      '<div class="field"><label for="pp_name">' + esc(t('projectName')) + '</label><input id="pp_name" data-b="name" data-rr value="' + esc(p.name) + '"></div>' +
+      '<label class="check"><input type="checkbox" data-b="example"' + (p.example ? ' checked' : '') + '> ' + esc(t('markExample')) + '</label>' +
+      '<div class="stack"><button class="btn" data-act="proj-dup">📄 ' + esc(t('duplicate')) + '</button><small class="muted">' + esc(t('duplicateHint')) + '</small>' +
+      '<button class="btn" data-act="proj-share">📤 ' + esc(t('shareProject')) + '</button><small class="muted">' + esc(t('shareProjectHint')) + '</small>' +
+      '<button class="btn danger" data-act="del-project">🗑 ' + esc(t('delete')) + '</button></div>', 'projpanel');
   }
 
   function photoGrid(p, path, removable) {
@@ -341,7 +368,7 @@
       card(esc(t('hazards')) + ' & ' + esc(t('chemicals').toLowerCase()),
         field(p, t('hazards'), 'survey.hazards', { req: true, rows: 3, hint: t('hazardsHint') }) +
         field(p, t('chemicals'), 'survey.chemicals', { req: true, rows: 2, hint: t('chemicalsHint') })) +
-      card(esc(t('photos')) + ' <span class="req">*</span> <small class="muted">(' + esc(t('minPhotos', { n: MIN_SURVEY_PHOTOS })) + ')</small>',
+      card(esc(t('photos')) + ' <span class="req">*</span> <small class="muted">(' + esc(t('minPhotos', { n: P().minPhotos })) + ')</small>',
         photoGrid(p, 'survey.photos', true) +
         '<label class="btn upload">📷 ' + esc(t('addPhoto')) + '<input type="file" accept="image/*" multiple data-photo-add="survey.photos" hidden></label>') +
       card('', '<div class="grid2">' + field(p, t('surveyor'), 'survey.surveyor', { req: true }) + field(p, t('surveyDate'), 'survey.surveyDate', { req: true, type: 'date' }) + '</div>');
@@ -364,7 +391,9 @@
       '</div><button class="x" data-act="list-del" data-path="schedule.tasks" data-i="' + i + '" aria-label="' + esc(t('remove')) + '">×</button></div>').join('');
     return card('', '<div class="grid2">' + field(p, t('startDate'), 'schedule.startDate', { req: true, type: 'date' }) + field(p, t('endDate'), 'schedule.endDate', { req: true, type: 'date' }) +
         field(p, t('startTime'), 'schedule.startTime', { type: 'time' }) + field(p, t('backupDate'), 'schedule.backupDate', { req: true, type: 'date', hint: t('backupHint') }) + '</div>') +
-      card(esc(t('crew')) + ' <span class="req">*</span>', crew + '<button class="btn" data-act="crew-add">+ ' + esc(t('addCrew')) + '</button>') +
+      card(esc(t('crew')) + ' <span class="req">*</span>', crew + '<div class="row wrap"><button class="btn" data-act="crew-add">+ ' + esc(t('addCrew')) + '</button>' +
+        ((P().roster || []).filter((c) => !blank(c.name)).length ? '<select class="roster-pick" data-roster aria-label="' + esc(t('addFromRoster')) + '"><option value="">' + esc(t('addFromRoster')) + '</option>' +
+          P().roster.map((c, i) => blank(c.name) ? '' : '<option value="' + i + '">' + esc(c.name) + (c.role ? ' — ' + esc(t('role_' + c.role)) : '') + '</option>').join('') + '</select>' : '') + '</div>') +
       card(esc(t('tasks')) + ' <span class="req">*</span>', tasks + '<button class="btn" data-act="task-add">+ ' + esc(t('addTask')) + '</button>');
   }
 
@@ -403,7 +432,7 @@
       '<div class="field"><label>' + esc(t('incDesc')) + '</label><textarea rows="2" data-b="job.incidents.' + i + '.desc">' + esc(x.desc) + '</textarea></div>' +
       '<div class="field"><label>' + esc(t('incAction')) + '</label><textarea rows="2" data-b="job.incidents.' + i + '.action">' + esc(x.action) + '</textarea></div>' +
       '<button class="x" data-act="list-del" data-path="job.incidents" data-i="' + i + '" aria-label="' + esc(t('remove')) + '">×</button></div>').join('');
-    return card('⛅ ' + esc(t('weatherCheck')), '<div class="grid3">' + field(p, t('checkTime'), 'job.checkTime', { req: true, type: 'time' }) +
+    return (windHigh(p) ? '<div class="stopbanner">💨 ' + esc(t('windBanner')) + ' (' + esc(j.wind) + ' > ' + windLimit(p) + ' km/h)</div>' : '') + card('⛅ ' + esc(t('weatherCheck')), (windLimit(p) ? '<p class="muted">' + esc(t('windLimit', { s: t('svcShort_' + p.service) })) + ': <b>' + windLimit(p) + '</b>' + (P().windOk ? '' : ' <span class="verify">[VERIFY]</span>') + '</p>' : '') + '<div class="grid3">' + field(p, t('checkTime'), 'job.checkTime', { req: true, type: 'time' }) +
         field(p, t('wind'), 'job.wind', { req: true, type: 'number' }) + field(p, t('weather'), 'job.weather', { req: true, options: ['clear', 'cloudy', 'drizzle', 'rain', 'storm'], prefix: 'w_' }) + '</div>') +
       card('⛔ ' + esc(t('stopWork')) + ' <span class="req">*</span>', '<p class="muted">' + esc(t('stopWorkIntro')) + '</p>' + (stopActive(p).length ? '<div class="stopbanner">⛔ ' + esc(t('stopBanner')) + '</div>' : '') + stops + log, 'stopcard') +
       card('🦺 ' + esc(t('briefing')), '<div class="grid2">' + field(p, t('briefTime'), 'job.briefTime', { req: true, type: 'time' }) + field(p, t('briefedBy'), 'job.briefedBy', { req: true }) + '</div>' +
@@ -491,13 +520,44 @@
       '<div class="subtabs main">' + tabs + '</div>' + svcs +
       '<p class="muted">✓ ' + nOk + ' / ' + list.length + '</p>' + items +
       '<button class="btn primary" data-act="tpl-add" data-list="' + listPath + '">+ ' + esc(t('addItem')) + '</button>' +
+      card('📤 ' + esc(t('tplShare')), '<p class="muted">' + esc(t('tplShareHint')) + '</p><div class="row wrap"><button class="btn primary" data-act="tpl-export">📤 ' + esc(t('tplShare')) + '</button>' +
+        '<label class="btn upload">📥 ' + esc(t('tplImport')) + '<input type="file" accept=".json,application/json" data-tpl-import hidden></label></div>') +
       '<p class="danger-zone"><button class="btn link danger" data-act="tpl-reset">' + esc(t('resetTpl')) + '</button></p>';
+  }
+
+  /* ---------- settings ---------- */
+  function sfield(label, path, type, extra) {
+    const v = getPath(P(), path); const id = 's_' + path.replace(/\./g, '_');
+    return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" data-s="' + path + '" type="' + (type || 'text') + '"' + (type === 'number' ? ' inputmode="numeric" min="0" step="1"' : '') + ' value="' + esc(v) + '"' + (extra || '') + '></div>';
+  }
+  function viewSettings() {
+    const pr = P();
+    const roles = '<table class="roles"><thead><tr><th></th>' + SERVICES.map((s) => '<th>' + esc(t('svcShort_' + s)) + '</th>').join('') + '</tr></thead><tbody>' +
+      ROLES.filter((r) => r !== 'other').map((r) => '<tr><td>' + esc(t('role_' + r)) + '</td>' + SERVICES.map((s) => '<td><input type="checkbox" data-role="' + s + '.' + r + '"' + ((pr.roles[s] || []).includes(r) ? ' checked' : '') + ' aria-label="' + esc(t('svcShort_' + s) + ' ' + t('role_' + r)) + '"></td>').join('') + '</tr>').join('') + '</tbody></table>';
+    const roster = (pr.roster || []).map((c, i) => '<div class="rowitem"><div class="grid3">' +
+      '<div class="field"><label>' + esc(t('crewName')) + '</label><input data-s="roster.' + i + '.name" value="' + esc(c.name) + '"></div>' +
+      '<div class="field"><label>' + esc(t('role')) + '</label><select data-s="roster.' + i + '.role">' + opts(ROLES, 'role_', c.role) + '</select></div>' +
+      '<div class="field"><label>' + esc(t('phone')) + '</label><input type="tel" data-s="roster.' + i + '.phone" value="' + esc(c.phone) + '"></div></div>' +
+      '<button class="x" data-act="roster-del" data-i="' + i + '" aria-label="' + esc(t('remove')) + '">×</button></div>').join('');
+    const hasDemo = Object.values(S.projects).some(isDemo);
+    return '<h2>' + esc(t('settings')) + '</h2>' +
+      card('🏢 ' + esc(t('company')), sfield(t('companyName'), 'company.name') + sfield(t('companyAddress'), 'company.address') + '<div class="grid2">' + sfield(t('companyPhone'), 'company.phone', 'tel') + sfield(t('companyEmail'), 'company.email', 'email') + '</div>') +
+      card('👷 ' + esc(t('roster')), '<p class="muted">' + esc(t('rosterHint')) + '</p>' + (roster || '<p class="muted">' + esc(t('rosterEmpty')) + '</p>') + '<button class="btn" data-act="roster-add">+ ' + esc(t('addCrew')) + '</button>') +
+      card('📏 ' + esc(t('rules')), '<div class="grid3">' + sfield(t('minPhotos'), 'minPhotos', 'number') + sfield(t('minCrew'), 'minCrew', 'number') + sfield(t('minAttendees'), 'minAttendees', 'number') + '</div>' +
+        '<h4>' + esc(t('requiredRoles')) + '</h4>' + roles) +
+      card('💨 ' + esc(t('windTitle')) + (pr.windOk ? ' <span class="pill ok">✓ ' + esc(t('approvedBy', { b: pr.windBy })) + '</span>' : ' <span class="verify">[VERIFY]</span>'),
+        '<p class="muted">' + esc(t('windIntro')) + '</p>' + SERVICES.map((s) => sfield(t('windLimit', { s: t('svcShort_' + s) }), 'wind.' + s, 'number')).join('') +
+        (pr.windOk ? '<button class="btn small" data-act="wind-unapprove">' + esc(t('unapprove')) + '</button>' : '<button class="btn small" data-act="wind-approve">✓ ' + esc(t('approve')) + '</button>')) +
+      viewBackup() + installCard() +
+      card('🎬 ' + esc(t('demoTitle')), '<p class="muted">' + esc(t('demoIntro')) + '</p><div class="row wrap"><button class="btn" data-act="demo-load">' + esc(t('loadDemo')) + '</button>' +
+        (hasDemo ? '<button class="btn danger" data-act="demo-remove">' + esc(t('removeDemo')) + '</button>' : '') + '</div>') +
+      '<p class="muted center">' + esc(t('version')) + ': ' + APP_VERSION + '</p>';
   }
 
   /* ---------- backup ---------- */
   function viewBackup() {
     const lb = S.settings.lastBackup;
-    return '<h2>' + esc(t('backupTitle')) + '</h2><p class="muted">' + esc(t('backupIntro')) + '</p>' +
+    return '<h3 class="sect">💾 ' + esc(t('backupTitle')) + '</h3><p class="muted">' + esc(t('backupIntro')) + '</p>' +
       card('', '<p>' + esc(t('lastBackup')) + ': <b>' + (lb ? esc(new Date(lb).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID')) : esc(t('never'))) + '</b></p>' +
         '<p>' + esc(t('projects')) + ': <b>' + Object.keys(S.projects).length + '</b> · ' + esc(t('storage')) + ': <b id="storeinfo">…</b></p>' +
         '<button class="btn primary big" data-act="backup">⬇ ' + esc(t('exportBackup')) + '</button>') +
@@ -505,7 +565,7 @@
         '<label class="check"><input type="radio" name="rmode" value="merge" checked> ' + esc(t('restoreMerge')) + '</label>' +
         '<label class="check"><input type="radio" name="rmode" value="replace"> ' + esc(t('restoreReplace')) + '</label></fieldset>' +
         '<label class="btn upload">⬆ ' + esc(t('restoreBackup')) + '<input type="file" accept=".json,application/json" data-restore hidden></label>') +
-      card('', '<p id="offline" class="muted"></p>') + installCard();
+      card('', '<p id="offline" class="muted"></p>');
   }
   function installCard() {
     if (isStandalone()) return card('📱 ' + esc(t('installTitle')), '<p class="okmsg">✓ ' + esc(t('installedOk')) + '</p>');
@@ -536,7 +596,7 @@
   }
   function doBackup() {
     flushSaves();
-    const data = { app: 'scs-ops', format: 1, exportedAt: new Date().toISOString(), settings: { lang: S.settings.lang, templates: S.settings.templates }, projects: Object.values(S.projects) };
+    const data = { app: 'scs-ops', format: 1, exportedAt: new Date().toISOString(), settings: { lang: S.settings.lang, templates: S.settings.templates, params: S.settings.params }, projects: Object.values(S.projects) };
     saveFile('scs-ops-backup-' + today() + '.json', new Blob([JSON.stringify(data)], { type: 'application/json' }));
     S.settings.lastBackup = Date.now(); saveSettings(); rerender();
   }
@@ -546,7 +606,7 @@
     if (!data || data.app !== 'scs-ops' || !Array.isArray(data.projects)) { alert(t('restoreBad')); return; }
     if (mode === 'replace') { await DB.clearProjects(); S.projects = {}; }
     for (const p of data.projects) { if (p && p.id) { S.projects[p.id] = p; await DB.putProject(p); } }
-    if (data.settings && data.settings.templates) { S.settings.templates = data.settings.templates; await saveSettings(); }
+    if (data.settings && data.settings.templates) { S.settings.templates = data.settings.templates; if (data.settings.params) S.settings.params = mergeParams(data.settings.params); await saveSettings(); }
     alert(t('restoreDone', { n: data.projects.length })); rerender();
   }
 
@@ -555,8 +615,9 @@
     const h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'p' && h[1]) S.route = { view: 'project', id: h[1], step: parseInt(h[2], 10) || 1 };
     else if (h[0] === 'templates') S.route = { view: 'templates', tab: h[1] || 'equipment', svc: h[2] || 'solar' };
-    else if (h[0] === 'backup') S.route = { view: 'backup' };
+    else if (h[0] === 'settings' || h[0] === 'backup') S.route = { view: 'settings' };
     else S.route = { view: 'home' };
+    if (!S.editing || S.route.view !== 'project' || S.editing.id !== S.route.id || S.editing.step !== S.route.step) S.editing = null;
     render(); window.scrollTo(0, 0);
   }
 
@@ -568,6 +629,14 @@
       setPath(tpl(), path, v);
       const item = getPath(tpl(), path.split('.').slice(0, -1).join('.'));
       if (item.ok) { item.ok = false; item.by = ''; rerender(); }
+      saveSettings().then(flashSaved);
+      return false;
+    }
+    if (el.dataset.s != null) { // settings screen
+      const path = el.dataset.s; let v = el.value;
+      if (el.type === 'number') v = el.value === '' ? 0 : Math.max(0, Number(el.value));
+      setPath(P(), path, v);
+      if (path.startsWith('wind.') && P().windOk) { P().windOk = false; P().windBy = ''; rerender(); }
       saveSettings().then(flashSaved);
       return false;
     }
@@ -612,6 +681,25 @@
       }
       p.job.stopAns[k] = v; saveProject(p); rerender(); return;
     }
+    if (el.dataset.role != null) {
+      const [svc, role] = el.dataset.role.split('.'); const list = P().roles[svc] || (P().roles[svc] = []);
+      const i = list.indexOf(role); if (el.checked && i < 0) list.push(role); if (!el.checked && i >= 0) list.splice(i, 1);
+      saveSettings().then(flashSaved); return;
+    }
+    if (el.dataset.roster != null && p) {
+      const c = P().roster[Number(el.value)];
+      if (c) p.schedule.crew.push({ id: uid(), name: c.name, role: c.role || '', phone: c.phone || '' });
+      saveProject(p); rerender(); return;
+    }
+    if (el.dataset.tplImport != null) {
+      let data = null; try { data = JSON.parse(await el.files[0].text()); } catch (err) { data = null; }
+      el.value = '';
+      const tp = data && (data.app === 'scs-ops-templates' ? data : (data.app === 'scs-ops' && data.settings ? { templates: data.settings.templates, params: data.settings.params } : null));
+      if (!tp || !tp.templates || !tp.templates.equipment) { alert(t('tplBad')); return; }
+      if (!confirm(t('tplImportQ'))) return;
+      S.settings.templates = tp.templates; if (tp.params) S.settings.params = mergeParams(tp.params);
+      await saveSettings(); alert(t('tplImported')); rerender(); return;
+    }
     if (el.dataset.restore != null) {
       const mode = (document.querySelector('input[name=rmode]:checked') || {}).value || 'merge';
       if (mode === 'replace' && !confirm(t('restoreReplace') + '?')) { el.value = ''; return; }
@@ -619,6 +707,7 @@
     }
     const isText = el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'date', 'time'].includes(el.type));
     if (isText && el.dataset.rr == null && el.dataset.t == null) { if (onValue(el)) refreshGate(); return; }
+    if (el.dataset.s != null) { onValue(el); return; }
     if (onValue(el) || el.dataset.t != null) rerender();
   });
   document.addEventListener('submit', (e) => {
@@ -641,8 +730,24 @@
         p.done[s] = true; p.doneAt[s] = Date.now(); saveProject(p, true);
         location.hash = '#/p/' + p.id + '/' + (s < 5 ? s + 1 : 5); if (s === 5) rerender(); break;
       }
-      case 'reopen': { const s = Number(b.dataset.step); p.done[s] = false; delete p.doneAt[s]; saveProject(p, true); rerender(); break; }
-      case 'del-project': if (confirm(t('deleteProjectQ', { n: p.name }))) { delete S.projects[p.id]; clearTimeout(timers[p.id]); DB.delProject(p.id).then(() => { location.hash = '#/'; }); } break;
+      case 'edit-step': S.editing = { id: p.id, step: r.step }; rerender(); break;
+      case 'edit-done': S.editing = null; saveProject(p, true); rerender(); window.scrollTo(0, 0); break;
+      case 'proj-panel': S.projPanel = S.projPanel === p.id ? null : p.id; rerender(); break;
+      case 'proj-dup': {
+        const q = newProject(p.name + ' ' + t('copySuffix'), p.service, false);
+        q.survey = clone(p.survey); q.survey.surveyDate = today();
+        q.schedule.crew = clone(p.schedule.crew); q.schedule.tasks = clone(p.schedule.tasks);
+        S.projects[q.id] = q; S.projPanel = null; saveProject(q, true).then(() => { location.hash = '#/p/' + q.id + '/1'; }); break;
+      }
+      case 'proj-share': flushSaves(); saveFile('scs-proyek-' + p.name.replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) + '.json', new Blob([JSON.stringify({ app: 'scs-ops', format: 1, exportedAt: new Date().toISOString(), projects: [p] })], { type: 'application/json' })); break;
+      case 'roster-add': (P().roster = P().roster || []).push({ name: '', role: '', phone: '' }); saveSettings(); rerender(); break;
+      case 'roster-del': P().roster.splice(Number(b.dataset.i), 1); saveSettings(); rerender(); break;
+      case 'wind-approve': { const by = prompt(t('approverQ')); if (by && by.trim()) { P().windOk = true; P().windBy = by.trim() + ' · ' + today(); saveSettings(); rerender(); } break; }
+      case 'wind-unapprove': P().windOk = false; P().windBy = ''; saveSettings(); rerender(); break;
+      case 'tpl-export': saveFile('scs-template-' + today() + '.json', new Blob([JSON.stringify({ app: 'scs-ops-templates', format: 1, exportedAt: new Date().toISOString(), templates: S.settings.templates, params: S.settings.params })], { type: 'application/json' })); break;
+      case 'demo-load': loadDemo(b); break;
+      case 'demo-remove': Object.values(S.projects).filter(isDemo).forEach((q) => { delete S.projects[q.id]; DB.delProject(q.id); }); rerender(); break;
+      case 'del-project': if (confirm(t('deleteProjectQ', { n: p.name }))) { S.projPanel = null; delete S.projects[p.id]; clearTimeout(timers[p.id]); DB.delProject(p.id).then(() => { location.hash = '#/'; }); } break;
       case 'photo-del': case 'list-del': { const list = getPath(p, b.dataset.path); list.splice(Number(b.dataset.i), 1); saveProject(p); rerender(); break; }
       case 'crew-add': p.schedule.crew.push({ id: uid(), name: '', role: '', phone: '' }); saveProject(p); rerender(); break;
       case 'task-add': p.schedule.tasks.push({ text: '', who: '' }); saveProject(p); rerender(); break;
@@ -650,7 +755,7 @@
       case 'pair-add': p.report.pairs.push({ label: '', before: '', after: '' }); if (!p.report.signDate) p.report.signDate = today(); saveProject(p); rerender(); break;
       case 'sig-clear': p.report.signature = ''; saveProject(p); rerender(); break;
       case 'refresh-tpl': if (confirm(t('refreshQ'))) { snapshotTemplates(p, false); saveProject(p); rerender(); } break;
-      case 'pdf': case 'pdf-dl': if (!validate(p, 5).length) { flushSaves(); window.SCS_PDF.build(p, { t, lang: lang(), itemText, approvalOf }).then((f) => saveFile(f.name, f.blob, act === 'pdf-dl' ? 'download' : null)).catch((err) => alert('PDF: ' + err.message)); } break;
+      case 'pdf': case 'pdf-dl': if (!validate(p, 5).length) { flushSaves(); window.SCS_PDF.build(p, { t, lang: lang(), itemText, approvalOf, params: P() }).then((f) => saveFile(f.name, f.blob, act === 'pdf-dl' ? 'download' : null)).catch((err) => alert('PDF: ' + err.message)); } break;
       case 'install': if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; rerender(); }); } break;
       case 'backup': doBackup(); break;
       case 'tpl-add': { const list = getPath(T, b.dataset.list); const isEq = b.dataset.list.startsWith('equipment'); list.push({ k: 'u' + uid(), id: t('newItem'), en: 'New item', req: true, cat: isEq ? 'tools' : undefined, ok: false, by: '' }); saveSettings(); rerender(); break; }
@@ -661,6 +766,25 @@
       case 'tpl-reset': if (confirm(t('resetQ'))) { S.settings.templates = clone(DEFAULTS); saveSettings(); rerender(); } break;
     }
   });
+  async function loadDemo(btn) {
+    if (!window.SCS_DEMO) return;
+    const old = btn.textContent; btn.disabled = true; btn.textContent = t('demoLoading');
+    try {
+      const list = await window.SCS_DEMO.build({ newProject, today, clone, P });
+      for (const q of list) { S.projects[q.id] = q; await DB.putProject(q); }
+      location.hash = '#/'; rerender();
+    } catch (err) { alert('Demo: ' + err.message); btn.disabled = false; btn.textContent = old; }
+  }
+  function showUpdate() {
+    if (document.getElementById('updbar')) return;
+    const d = document.createElement('div'); d.id = 'updbar'; d.className = 'updbar';
+    d.innerHTML = '🔄 ' + esc(t('updateReady')) + ' <button class="btn small primary" onclick="location.reload()">' + esc(t('reloadNow')) + '</button>';
+    document.body.appendChild(d);
+  }
+  function mergeParams(x) {
+    const d = clone(window.SCS_PARAMS); x = x || {};
+    return Object.assign(d, x, { company: Object.assign(d.company, x.company || {}), roles: Object.assign(d.roles, x.roles || {}), wind: Object.assign(d.wind, x.wind || {}), roster: Array.isArray(x.roster) ? x.roster : [] });
+  }
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (S.settings) rerender(); });
   window.addEventListener('appinstalled', () => { installEvt = null; });
@@ -674,13 +798,19 @@
     try { await DB.open(); } catch (e) { document.getElementById('main').innerHTML = '<p class="card">Storage is not available in this browser: ' + esc(e) + '</p>'; return; }
     S.settings = (await DB.getKV('settings')) || { lang: 'id', templates: clone(DEFAULTS), lastBackup: null };
     if (!S.settings.templates) S.settings.templates = clone(DEFAULTS);
+    S.settings.params = mergeParams(S.settings.params);
     await saveSettings();
     (await DB.allProjects()).forEach((p) => { S.projects[p.id] = p; });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        reg.addEventListener('updatefound', () => { const nw = reg.installing; if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(); }); });
+        reg.update().catch(() => {});
+      }).catch(() => {});
+    }
     parseRoute();
     document.body.classList.add('ready');
   }
-  window.SCS_APP = { S, validate, isComplete, saveFile };
+  window.SCS_APP = { S, validate, isComplete, saveFile, newProject, APP_VERSION };
   start();
 })();

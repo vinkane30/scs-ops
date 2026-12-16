@@ -122,6 +122,20 @@ ol.sop { padding-left: 1.3rem; margin: 0; }
 #saved.show { transform: translateX(-50%) translateY(0); }
 legend { font-weight: 600; font-size: .9rem; }
 
+.editbar { position: sticky; top: 112px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: .5rem; background: var(--amber-bg); border: 1px solid var(--amber); color: #6b4a00; font-weight: 600; border-radius: 10px; padding: .5rem .7rem; margin: .5rem 0; font-size: .9rem; }
+.steph .btn.small { margin-left: auto; }
+.phead .btn.small { margin-top: .4rem; }
+.projpanel { border: 2px solid var(--navy); }
+.stack { display: flex; flex-direction: column; gap: .35rem; margin-top: .6rem; } .stack .btn { justify-content: flex-start; } .stack small { margin: 0 0 .5rem; }
+.remind { background: var(--amber-bg); border: 1px solid var(--amber); border-radius: 10px; padding: .55rem .7rem; margin: .6rem 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-weight: 600; color: #6b4a00; }
+.updbar { position: fixed; left: .6rem; right: .6rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); z-index: 20; background: var(--navy); color: #fff; border-radius: 12px; padding: .6rem .8rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.democard { border: 2px dashed var(--teal); }
+.guide summary { font-weight: 700; cursor: pointer; min-height: 32px; } .guide ol { padding-left: 1.3rem; margin: .5rem 0 0; } .guide li { margin: .3rem 0; }
+.roles { width: 100%; border-collapse: collapse; font-size: .9rem; } .roles th, .roles td { padding: .35rem .25rem; border-bottom: 1px solid #eef1f4; text-align: center; } .roles td:first-child, .roles th:first-child { text-align: left; }
+.roles input { width: 24px; height: 24px; min-height: 0; accent-color: var(--teal); }
+.roster-pick { width: auto; flex: 1; min-width: 180px; }
+.sect { margin-top: 1.4rem; } .center { text-align: center; }
+
 </style>
 </head>
 <body>
@@ -133,7 +147,7 @@ legend { font-weight: 600; font-size: .9rem; }
 <nav class="tabs">
   <a href="#/" data-view="home" data-i18n="projects">Proyek</a>
   <a href="#/templates" data-view="templates" data-i18n="templates">Template</a>
-  <a href="#/backup" data-view="backup" data-i18n="backup">Backup</a>
+  <a href="#/settings" data-view="settings" data-i18n="settings">Pengaturan</a>
 </nav>
 </div>
 <main id="main"><p class="card">Memuat… / Loading…</p></main>
@@ -585,7 +599,7 @@ window.SCS_I18N = {
     m_tasks: 'Minimal 1 tugas dengan penanggung jawab', m_taskIncomplete: 'Lengkapi semua tugas dan penanggung jawabnya',
     m_item: 'Centang: {i}', m_batteries: 'Baterai terisi penuh harus ≥ baterai dibutuhkan (dan > 0)',
     m_stopAnswer: 'Jawab semua kondisi stop-work ({c} belum dijawab)', m_stopActive: 'Ada kondisi stop-work aktif: {i}',
-    m_brief: 'Centang briefing: {i}', m_attendees: 'Minimal 2 kru hadir briefing', m_sop: 'Langkah SOP belum selesai: {i}',
+    m_brief: 'Centang briefing: {i}', m_attendees: 'Minimal {n} kru hadir briefing', m_sop: 'Langkah SOP belum selesai: {i}',
     m_incident: 'Isi "Tidak ada insiden" atau catat insiden', m_incIncomplete: 'Lengkapi deskripsi dan tindakan setiap insiden',
     m_pairs: 'Minimal 1 pasangan foto sebelum & sesudah yang lengkap', m_pairIncomplete: 'Setiap pasangan perlu label, foto sebelum dan sesudah',
     m_signature: 'Tanda tangan klien', m_wind: 'Isi kecepatan angin',
@@ -604,6 +618,22 @@ window.SCS_I18N = {
     storage: 'Penyimpanan terpakai', offlineReady: 'Siap dipakai offline', offlineNo: 'Mode offline aktif setelah dibuka lewat alamat web (http/https).',
     saved: 'Tersimpan', reportTitle: 'Laporan Pekerjaan Sebelum & Sesudah', page: 'Halaman', generated: 'Dibuat',
     projectInfo: 'Informasi proyek', site: 'Lokasi', dates: 'Tanggal kerja', crewList: 'Kru', unapprovedUsed: 'Konten [VERIFY] yang dipakai dalam proyek ini',
+    settings: 'Pengaturan', editStep: '✏️ Ubah langkah ini', editDone: '✓ Selesai mengubah', editing: 'Mode ubah — semua perubahan langsung tersimpan.',
+    editProject: 'Ubah proyek', duplicate: 'Salin jadi proyek baru', duplicateHint: 'Menyalin survei dan kru (untuk klien atau lokasi yang sama). Jadwal, peralatan, hari kerja dan laporan dimulai kosong.', copySuffix: '(salinan)',
+    shareProject: 'Bagikan proyek (file)', shareProjectHint: 'Kirim ke HP lain. Di HP itu: Pengaturan → Pulihkan dari backup → Gabungkan.',
+    company: 'Perusahaan (kop laporan PDF)', companyName: 'Nama perusahaan', companyAddress: 'Alamat', companyPhone: 'Telepon', companyEmail: 'Email',
+    rules: 'Aturan langkah', minPhotos: 'Minimal foto survei', minCrew: 'Minimal jumlah kru', minAttendees: 'Minimal kru ikut briefing', requiredRoles: 'Peran kru wajib per layanan',
+    windTitle: 'Batas angin (stop-work otomatis)', windLimit: '{s} — batas angin (km/jam, 0 = tidak dicek)', windIntro: 'Jika angin yang dicatat di Hari kerja melebihi batas ini, pekerjaan otomatis tidak bisa lanjut.',
+    m_windHigh: 'Angin {w} km/jam melebihi batas {l} km/jam (stop-work)', windBanner: 'Angin melebihi batas aman untuk layanan ini. Tunda pekerjaan atau pakai tanggal cadangan.',
+    roster: 'Daftar kru tetap', rosterHint: 'Isi sekali, lalu pilih cepat di langkah Jadwal kerja.', addFromRoster: '＋ Pilih dari daftar kru', rosterEmpty: 'Daftar kru masih kosong.',
+    demoTitle: 'Proyek demo', demoIntro: 'Lihat contoh hasil yang sempurna: 3 proyek (panel surya, gedung, deep cleaning) yang semua langkahnya selesai, lengkap dengan foto, tanda tangan dan PDF.',
+    loadDemo: '▶ Lihat proyek demo', removeDemo: 'Hapus proyek demo', demoLoading: 'Membuat proyek demo…', firstTime: 'Baru pertama kali?',
+    tplShare: 'Bagikan template ke HP tim', tplImport: 'Impor template dari file', tplShareHint: 'Ubah template di satu HP, lalu bagikan filenya. HP lain cukup impor (template + pengaturan, tanpa proyek).',
+    tplImportQ: 'Ganti template dan pengaturan di HP ini dengan isi file ini? Proyek tidak berubah.', tplImported: 'Template berhasil diimpor.', tplBad: 'File template tidak valid.',
+    backupReminder: 'Sudah {d} hari tanpa backup.', backupNever: 'Belum pernah backup.', backupNow: 'Backup sekarang',
+    updateReady: 'Versi baru aplikasi tersedia.', reloadNow: 'Muat ulang', version: 'Versi aplikasi',
+    guideTitle: 'Cara pakai (1 menit)',
+    guide: ['Buat proyek baru dan pilih jenis layanan.', 'Isi setiap langkah. Kotak merah di bawah menunjukkan apa yang masih kurang.', 'Tekan "Selesaikan langkah ini". Langkah berikut terbuka hanya jika langkah sebelumnya lengkap.', 'Di Hari kerja, jawab daftar stop-work. Satu saja "ADA" berarti pekerjaan berhenti.', 'Di langkah 5, minta tanda tangan klien, lalu Ekspor PDF dan kirim.', 'Perlu mengubah? Tekan ✏️ Ubah. Checklist & SOP ada di menu Template; aturan, kru dan backup di Pengaturan.'],
     pdfDownloadOnly: 'Unduh saja (tanpa bagikan)', pdfShareHint: 'Di HP, PDF dibuka lewat menu Bagikan: simpan ke File / Drive atau kirim lewat WhatsApp / email.',
     installTitle: 'Pasang di HP', installIntro: 'Pasang aplikasi ini di layar utama HP: ada ikon sendiri, layar penuh, dan tetap jalan tanpa internet. Data tersimpan di HP.',
     installBtn: 'Pasang aplikasi', installedOk: 'Aplikasi sudah terpasang dan berjalan sebagai aplikasi.',
@@ -673,7 +703,7 @@ window.SCS_I18N = {
     m_tasks: 'At least 1 task with a responsible person', m_taskIncomplete: 'Fill in every task and its responsible person',
     m_item: 'Tick: {i}', m_batteries: 'Charged batteries must be ≥ batteries needed (and > 0)',
     m_stopAnswer: 'Answer every stop-work condition ({c} unanswered)', m_stopActive: 'Stop-work condition present: {i}',
-    m_brief: 'Tick briefing item: {i}', m_attendees: 'At least 2 crew at the briefing', m_sop: 'SOP step not done: {i}',
+    m_brief: 'Tick briefing item: {i}', m_attendees: 'At least {n} crew at the briefing', m_sop: 'SOP step not done: {i}',
     m_incident: 'Tick "No incidents" or record an incident', m_incIncomplete: 'Fill in description and action for every incident',
     m_pairs: 'At least 1 complete before & after photo pair', m_pairIncomplete: 'Each pair needs a label, a before and an after photo',
     m_signature: 'Client signature', m_wind: 'Fill in wind speed',
@@ -690,6 +720,22 @@ window.SCS_I18N = {
     storage: 'Storage used', offlineReady: 'Ready for offline use', offlineNo: 'Offline mode turns on when opened from a web address (http/https).',
     saved: 'Saved', reportTitle: 'Before & After Work Report', page: 'Page', generated: 'Generated',
     projectInfo: 'Project information', site: 'Site', dates: 'Work dates', crewList: 'Crew', unapprovedUsed: '[VERIFY] content used in this project',
+    settings: 'Settings', editStep: '✏️ Edit this step', editDone: '✓ Done editing', editing: 'Edit mode — every change saves automatically.',
+    editProject: 'Edit project', duplicate: 'Copy as new project', duplicateHint: 'Copies the survey and crew (same client or site). Schedule, equipment, job day and report start empty.', copySuffix: '(copy)',
+    shareProject: 'Share project (file)', shareProjectHint: 'Send it to another phone. There: Settings → Restore from backup → Merge.',
+    company: 'Company (PDF report header)', companyName: 'Company name', companyAddress: 'Address', companyPhone: 'Phone', companyEmail: 'Email',
+    rules: 'Step rules', minPhotos: 'Minimum survey photos', minCrew: 'Minimum crew size', minAttendees: 'Minimum crew at the briefing', requiredRoles: 'Required crew roles per service',
+    windTitle: 'Wind limits (automatic stop-work)', windLimit: '{s} — wind limit (km/h, 0 = not checked)', windIntro: 'If the wind recorded on the job day is above this limit, the work automatically cannot continue.',
+    m_windHigh: 'Wind {w} km/h is above the {l} km/h limit (stop-work)', windBanner: 'Wind is above the safe limit for this service. Postpone the work or use the backup date.',
+    roster: 'Crew list', rosterHint: 'Fill it in once, then pick quickly in the Job schedule step.', addFromRoster: '＋ Pick from crew list', rosterEmpty: 'The crew list is empty.',
+    demoTitle: 'Demo projects', demoIntro: 'See what a perfect result looks like: 3 projects (solar, building, deep cleaning) with every step finished, including photos, signature and PDF.',
+    loadDemo: '▶ View demo projects', removeDemo: 'Remove demo projects', demoLoading: 'Creating demo projects…', firstTime: 'First time here?',
+    tplShare: 'Share templates with team phones', tplImport: 'Import templates from file', tplShareHint: 'Edit the templates on one phone, then share the file. Other phones just import it (templates + settings, no projects).',
+    tplImportQ: 'Replace the templates and settings on this phone with this file? Projects are not changed.', tplImported: 'Templates imported.', tplBad: 'Not a valid template file.',
+    backupReminder: '{d} days without a backup.', backupNever: 'No backup made yet.', backupNow: 'Back up now',
+    updateReady: 'A new version of the app is available.', reloadNow: 'Reload', version: 'App version',
+    guideTitle: 'How to use (1 minute)',
+    guide: ['Create a new project and choose the service type.', 'Fill in each step. The red box at the bottom shows what is still missing.', 'Press "Complete this step". The next step opens only when the previous one is complete.', 'On the job day, answer the stop-work list. A single "PRESENT" means work stops.', 'In step 5, get the client signature, then Export PDF and send it.', 'Need to change something? Press ✏️ Edit. Checklists & SOP are under Templates; rules, crew and backup under Settings.'],
     pdfDownloadOnly: 'Download only (no share)', pdfShareHint: 'On a phone the PDF opens in the Share menu: save to Files / Drive or send by WhatsApp / email.',
     installTitle: 'Install on your phone', installIntro: 'Install this app on your home screen: its own icon, full screen, and it keeps working without internet. Data is stored on the phone.',
     installBtn: 'Install app', installedOk: 'The app is installed and running as an app.',
@@ -826,7 +872,7 @@ window.SCS_I18N = {
 
   const stopWork = [
     it('Hujan, petir atau badai', 'Rain, lightning or storm'),
-    it('Angin melebihi batas aman (drone: > 25 km/jam; kerja ketinggian: > 35 km/jam)', 'Wind above safe limit (drone: > 25 km/h; work at height: > 35 km/h)'),
+    it('Angin melebihi batas aman (batas per layanan ada di Pengaturan)', 'Wind above the safe limit (limits per service are in Settings)'),
     it('Izin tidak ada, tidak berlaku, atau kedaluwarsa', 'Permit missing, not valid, or expired'),
     it('Akses tidak aman atau tidak sesuai survei', 'Access unsafe or not as surveyed'),
     it('APD tidak lengkap atau rusak', 'PPE incomplete or damaged'),
@@ -839,6 +885,15 @@ window.SCS_I18N = {
   ];
 
   window.SCS_DEFAULTS = { equipment, sop, briefing, stopWork, version: 1 };
+
+  // Rules you can change in the app under Pengaturan / Settings.
+  window.SCS_PARAMS = {
+    company: { name: 'SCS', address: '', phone: '', email: '' },
+    minPhotos: 2, minCrew: 2, minAttendees: 2,
+    roles: { solar: ['supervisor', 'pilot'], building: ['supervisor'], deep: ['supervisor'] },
+    wind: { solar: 25, building: 35, deep: 0 }, windOk: false, windBy: '', // km/h; 0 = not checked. [VERIFY] until approved
+    roster: [],
+  };
 })();
 
 </script>
@@ -852,7 +907,7 @@ window.SCS_I18N = {
     .replace(/…/g, '...').replace(/•/g, '-').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '');
 
   async function build(p, ctx) {
-    const { t, lang, itemText, approvalOf } = ctx;
+    const { t, lang, itemText, approvalOf } = ctx; const co = (ctx.params && ctx.params.company) || {}; const coName = co.name || 'SCS Operations';
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 210, H = 297, M = 15, CW = W - 2 * M;
@@ -887,9 +942,10 @@ window.SCS_I18N = {
 
     // ---- title block
     doc.setFillColor.apply(doc, NAVY); doc.rect(0, 0, W, 30, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('SCS Operations', M, 13);
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text(clean(coName), M, 13);
     doc.setFontSize(12); doc.setFont('helvetica', 'normal'); doc.text(clean(t('reportTitle')), M, 21);
     doc.setFontSize(9); doc.text(clean(svcName), W - M, 13, { align: 'right' });
+    doc.setFontSize(7.5); [co.address, [co.phone, co.email].filter(Boolean).join(' · ')].filter(Boolean).forEach((ln, i) => doc.text(clean(ln), W - M, 19 + i * 4, { align: 'right' }));
     y = 36;
     if (p.example) { doc.setFillColor(255, 236, 179); doc.rect(M, y, CW, 9, 'F'); doc.setTextColor(120, 70, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(clean(t('exampleLong')), W / 2, y + 6, { align: 'center' }); y += 13; }
     text(p.name, { size: 15, bold: true, color: NAVY, after: 3 });
@@ -961,7 +1017,7 @@ window.SCS_I18N = {
     const n = doc.getNumberOfPages(); const stamp = new Date().toLocaleString(loc);
     for (let i = 1; i <= n; i++) {
       doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor.apply(doc, GREY);
-      if (i > 1) { doc.text(clean('SCS Operations - ' + p.name), M, 9); if (p.example) { doc.setTextColor(150, 90, 0); doc.text(clean(t('example')), W - M, 9, { align: 'right' }); doc.setTextColor.apply(doc, GREY); } }
+      if (i > 1) { doc.text(clean(coName + ' - ' + p.name), M, 9); if (p.example) { doc.setTextColor(150, 90, 0); doc.text(clean(t('example')), W - M, 9, { align: 'right' }); doc.setTextColor.apply(doc, GREY); } }
       doc.text(clean(t('generated') + ': ' + stamp), M, H - 7);
       doc.text(clean(t('page') + ' ' + i + ' / ' + n), W - M, H - 7, { align: 'right' });
     }
@@ -973,6 +1029,198 @@ window.SCS_I18N = {
 
 </script>
 <script>
+/* Demo projects: what a perfect, fully finished project looks like — one per service.
+ * Everything here is fictional and labelled DEMO / CONTOH. Photos are drawn on the device. */
+(function () {
+  'use strict';
+  const W = 960, H = 720;
+  let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+
+  function canvas() { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; }
+  function finish(c, g, label) {
+    g.fillStyle = 'rgba(11,37,69,.78)'; g.fillRect(0, 0, W, 64); g.fillStyle = '#fff'; g.font = 'bold 28px sans-serif'; g.fillText(label, 22, 42);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H - 44, W, 44); g.fillStyle = '#f4b942'; g.font = 'bold 22px sans-serif'; g.fillText('FOTO DEMO / DEMO PHOTO', 22, H - 15);
+    return c.toDataURL('image/jpeg', 0.74);
+  }
+  function sky(g, top, bottom) { const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, top || '#8ec9ee'); s.addColorStop(1, bottom || '#e6f3fb'); g.fillStyle = s; g.fillRect(0, 0, W, H); }
+  function dirt(g, x, y, w, h, n, alpha) {
+    for (let i = 0; i < n; i++) { g.fillStyle = 'rgba(' + (115 + rnd() * 45 | 0) + ',' + (92 + rnd() * 30 | 0) + ',58,' + (alpha * (0.5 + rnd() * 0.8)) + ')'; g.beginPath(); g.arc(x + rnd() * w, y + rnd() * h, 5 + rnd() * 24, 0, 7); g.fill(); }
+  }
+
+  /* ---- solar panels ---- */
+  function solar(kind, label) {
+    const [c, g] = canvas(); seed = label.length * 7 + 3; sky(g);
+    if (kind === 'site') {
+      g.fillStyle = '#a3adb7'; g.fillRect(60, 330, 840, 350); g.fillStyle = '#7b8791'; g.fillRect(40, 290, 880, 50);
+      for (let i = 0; i < 7; i++) { g.fillStyle = '#2b4677'; g.fillRect(70 + i * 120, 230, 100, 60); }
+      g.fillStyle = '#c9d2da'; for (let i = 0; i < 5; i++) g.fillRect(120 + i * 160, 430, 90, 130); g.fillStyle = '#6d7880'; g.fillRect(410, 560, 140, 120);
+      return finish(c, g, label);
+    }
+    for (let r = 0; r < 4; r++) for (let col = 0; col < 6; col++) {
+      const x = 60 + col * 145, y = 120 + r * 135; g.fillStyle = kind === 'after' ? '#1c3d8c' : '#30436a'; g.fillRect(x, y, 135, 125);
+      g.strokeStyle = '#c3cbd3'; g.lineWidth = 3; g.strokeRect(x, y, 135, 125); g.lineWidth = 1; g.strokeStyle = 'rgba(200,210,235,.5)';
+      for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x + k * 34, y); g.lineTo(x + k * 34, y + 125); g.stroke(); }
+      for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x, y + k * 31); g.lineTo(x + 135, y + k * 31); g.stroke(); }
+      if (kind === 'after') { g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 70, y); g.lineTo(x, y + 70); g.fill(); }
+    }
+    if (kind === 'before') { dirt(g, 60, 120, 860, 535, 280, 0.4); g.fillStyle = 'rgba(250,250,240,.92)'; for (let i = 0; i < 36; i++) { g.beginPath(); g.arc(60 + rnd() * 860, 120 + rnd() * 535, 3 + rnd() * 5, 0, 7); g.fill(); } }
+    return finish(c, g, label);
+  }
+  /* ---- building façade ---- */
+  function building(kind, label) {
+    const [c, g] = canvas(); seed = label.length * 5 + 1; sky(g, '#7fb8e6', '#dcecf8');
+    if (kind === 'site') {
+      g.fillStyle = '#8d98a3'; g.fillRect(250, 80, 460, 640); g.fillStyle = '#5b7fa6';
+      for (let r = 0; r < 16; r++) for (let col = 0; col < 6; col++) g.fillRect(270 + col * 74, 100 + r * 38, 62, 28);
+      g.fillStyle = '#6b6f73'; g.fillRect(250, 64, 460, 18); g.fillStyle = '#e0e0e0'; g.fillRect(420, 70, 4, 140); g.fillStyle = '#f2a900'; g.fillRect(380, 205, 90, 22);
+      return finish(c, g, label);
+    }
+    g.fillStyle = '#b7c0c8'; g.fillRect(40, 64, 880, 612);
+    for (let r = 0; r < 4; r++) for (let col = 0; col < 5; col++) {
+      const x = 70 + col * 172, y = 90 + r * 148; const gl = g.createLinearGradient(x, y, x + 150, y + 125);
+      gl.addColorStop(0, kind === 'after' ? '#6fb3e8' : '#6f8296'); gl.addColorStop(1, kind === 'after' ? '#2e6fa8' : '#4b5866'); g.fillStyle = gl; g.fillRect(x, y, 150, 125);
+      g.strokeStyle = '#8a939b'; g.lineWidth = 6; g.strokeRect(x, y, 150, 125);
+      if (kind === 'after') { g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(x + 10, y + 10); g.lineTo(x + 80, y + 10); g.lineTo(x + 10, y + 80); g.fill(); }
+      else { g.strokeStyle = 'rgba(95,80,60,.45)'; g.lineWidth = 3; for (let k = 0; k < 7; k++) { const sx = x + 8 + rnd() * 134; g.beginPath(); g.moveTo(sx, y + 4); g.lineTo(sx + rnd() * 8 - 4, y + 60 + rnd() * 62); g.stroke(); } }
+    }
+    if (kind === 'before') dirt(g, 40, 64, 880, 612, 120, 0.22);
+    return finish(c, g, label);
+  }
+  /* ---- deep cleaning (rooms) ---- */
+  function room(kind, label, variant) {
+    const [c, g] = canvas(); seed = label.length * 3 + variant.length;
+    g.fillStyle = variant === 'bath' ? '#dfe8ec' : '#efe7da'; g.fillRect(0, 0, W, 380);
+    g.fillStyle = variant === 'kitchen' ? '#d9d4cb' : '#cfc6b8';
+    for (let r = 0; r < 5; r++) for (let col = 0; col < 8; col++) { g.fillStyle = (r + col) % 2 ? '#e4dfd6' : '#d6d0c5'; g.fillRect(col * 120, 380 + r * 68, 120, 68); }
+    if (variant === 'kitchen') { g.fillStyle = '#8a6a4a'; g.fillRect(80, 250, 800, 130); g.fillStyle = '#e9e9e9'; g.fillRect(70, 230, 820, 24); g.fillStyle = '#b8bfc5'; g.fillRect(380, 236, 160, 12); g.fillStyle = '#9fb3c4'; g.fillRect(140, 80, 260, 120); }
+    if (variant === 'bath') { g.fillStyle = '#ffffff'; g.fillRect(120, 200, 260, 180); g.fillStyle = '#f4f7f9'; g.fillRect(560, 230, 140, 150); g.fillStyle = '#a7c4d6'; g.fillRect(600, 90, 110, 120); for (let i = 0; i < 9; i++) { g.strokeStyle = '#c9d6dd'; g.beginPath(); g.moveTo(0, 40 * i); g.lineTo(W, 40 * i); g.stroke(); } }
+    if (variant === 'living') { g.fillStyle = '#5d7a8c'; g.fillRect(120, 260, 380, 120); g.fillRect(120, 220, 60, 160); g.fillStyle = '#c9a77a'; g.fillRect(600, 330, 220, 50); g.fillStyle = '#9fb3c4'; g.fillRect(560, 70, 280, 170); }
+    if (kind === 'before') {
+      dirt(g, 0, 380, W, 340, 70, 0.35); dirt(g, 60, 200, 840, 180, 40, 0.25);
+      g.fillStyle = 'rgba(60,50,40,.18)'; g.fillRect(0, 380, W, 340);
+    } else { g.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(100 + i * 150, 520, 60, 14, 0, 0, 7); g.fill(); } }
+    return finish(c, g, label);
+  }
+
+  function signature(name) {
+    const c = document.createElement('canvas'); c.width = 640; c.height = 200; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 640, 200); g.strokeStyle = '#0b2545'; g.lineWidth = 3.5; g.lineCap = 'round'; g.lineJoin = 'round';
+    seed = name.length * 13; g.beginPath(); let x = 40, y = 120; g.moveTo(x, y);
+    for (let i = 0; i < 16; i++) { const nx = x + 22 + rnd() * 18, ny = 60 + rnd() * 90; g.quadraticCurveTo(x + 8, i % 2 ? 40 : 170, nx, ny); x = nx; y = ny; }
+    g.stroke(); g.beginPath(); g.moveTo(60, 160); g.lineTo(x + 20, 150); g.stroke();
+    return c.toDataURL('image/png');
+  }
+
+  const addDays = (iso, n) => { const [a, b, d] = iso.split('-').map(Number); const dt = new Date(a, b - 1, d + n); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); };
+  const at = (iso, hm) => { const [a, b, d] = iso.split('-').map(Number); const [h, m] = hm.split(':').map(Number); return new Date(a, b - 1, d, h, m).getTime(); };
+  const hm = (start, add) => { const [h, m] = start.split(':').map(Number); const t = h * 60 + m + add; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+
+  // Fill a project so every step is complete, using the app's own templates and rules.
+  function complete(p, d, ctx) {
+    const P = ctx.P();
+    Object.assign(p.survey, d.survey);
+    p.schedule.startDate = d.job; p.schedule.endDate = d.job; p.schedule.startTime = d.start; p.schedule.backupDate = addDays(d.job, 2);
+    p.schedule.crew = d.crew.map((c, i) => ({ id: 'c' + i, name: c[0], role: c[1], phone: '0812-0000-00' + (10 + i) }));
+    // make sure every required role from Settings is covered
+    (P.roles[p.service] || []).forEach((rl) => { if (!p.schedule.crew.some((c) => c.role === rl)) p.schedule.crew.push({ id: 'c' + p.schedule.crew.length, name: 'Kru ' + rl + ' (demo)', role: rl, phone: '' }); });
+    while (p.schedule.crew.length < (Number(P.minCrew) || 0)) p.schedule.crew.push({ id: 'c' + p.schedule.crew.length, name: 'Kru tambahan ' + p.schedule.crew.length + ' (demo)', role: 'cleaner', phone: '' });
+    p.schedule.tasks = d.tasks.map((x) => ({ text: x[0], who: p.schedule.crew[x[1]].name }));
+    // equipment
+    p.equip.items.forEach((it) => { p.equip.checked[it.k] = true; if (it.cat === 'permit') p.equip.notes[it.k] = 'No. DEMO-IZIN-' + it.k.toUpperCase() + ', berlaku s/d 31-12-2027'; if (it.cat === 'insurance') p.equip.notes[it.k] = 'Polis DEMO-' + it.k.toUpperCase() + ', berlaku s/d 31-12-2027'; });
+    if (p.service === 'solar') { p.equip.batteriesPlanned = 12; p.equip.batteriesCharged = 12; }
+    p.equip.checkedBy = p.schedule.crew[0].name;
+    // job day
+    const j = p.job; j.checkTime = hm(d.start, -20); j.wind = d.wind; j.weather = d.weather;
+    j.stopItems.forEach((it) => { j.stopAns[it.k] = 'clear'; });
+    if (d.stopEvent) { const k = j.stopItems[d.stopEvent.idx].k; j.stopLog.push({ time: d.stopEvent.stop, date: d.job, k, s: 'stop' }, { time: d.stopEvent.resume, date: d.job, k, s: 'resume', note: d.stopEvent.note }); }
+    j.briefTime = hm(d.start, -10); j.briefedBy = p.schedule.crew[0].name;
+    j.briefItems.forEach((it) => { j.briefDone[it.k] = true; });
+    p.schedule.crew.forEach((c) => { j.att[c.id] = true; });
+    let tmin = 5; j.sop.forEach((it) => { j.sopDone[it.k] = true; j.sopTime[it.k] = hm(d.start, tmin); tmin += d.stepMinutes; });
+    j.notes = d.notes; j.incidents = d.incidents || []; j.noIncidents = !j.incidents.length;
+    // report
+    p.report = { pairs: d.pairs, workDone: d.workDone, issues: d.issues, recommendations: d.recs, signName: d.sign[0], signPos: d.sign[1], signDate: d.job, signature: signature(d.sign[0]) };
+    // all five steps done, with realistic times
+    const times = [at(d.surveyDate, '15:00'), at(addDays(d.job, -3), '10:00'), at(addDays(d.job, -1), '16:30'), at(d.job, hm(d.start, tmin + 10)), at(d.job, hm(d.start, tmin + 40))];
+    [1, 2, 3, 4, 5].forEach((s, i) => { p.done[s] = true; p.doneAt[s] = times[i]; });
+    p.created = times[0]; p.updated = Date.now();
+    return p;
+  }
+
+  async function build(ctx) {
+    const T = ctx.today(); const job = addDays(T, -6), surveyDate = addDays(T, -14);
+    const out = [];
+
+    // ---------- 1. Solar (drone) ----------
+    const sSite = solar('site', 'Survei: atap pabrik dari sisi timur'), sA = solar('before', 'Sebelum: panel blok A'), sB = solar('before', 'Sebelum: panel blok B (dekat cerobong)');
+    let p = ctx.newProject('[DEMO] PLTS Atap Pabrik — Karawang', 'solar', true); p.id = 'demo-solar';
+    out.push(complete(p, {
+      surveyDate, job, start: '06:30', wind: 9, weather: 'clear', stepMinutes: 28,
+      survey: { client: 'PT Demo Surya Tekstil (fiktif)', contact: 'Ibu Maya, Facility Manager (demo) — 0812-0000-1111', address: 'Jl. Demo Industri Blok C-7, Karawang Timur, Jawa Barat', buildingType: 'factory', area: 2400, panels: 960,
+        access: 'Tangga monyet permanen ke atap sisi timur (kunci di pos satpam). Akses 06.00-16.00. Mobil boks parkir di loading dock 2.', water: 'yes', waterNote: 'Kran 1" di atap dekat tangga; tekanan cukup untuk pompa', power: 'limited', powerNote: '2 stop kontak 220V di ruang panel; bawa genset 3 kVA untuk charger',
+        hazards: 'Atap metal licin saat basah; tepi atap utara tanpa pagar (pakai harness); skylight fiberglass rapuh di jalur tengah; kabel DC string di tray.', chemicals: 'Hanya air demineral. Tanpa deterjen atau sikat keras (syarat garansi pabrikan panel).',
+        surveyor: 'Rina Kusuma (demo)', surveyDate,
+        photos: [{ id: 'ps1', src: sSite, cap: 'Atap pabrik dari sisi timur' }, { id: 'ps2', src: sA, cap: 'Panel blok A: debu & kotoran burung' }, { id: 'ps3', src: sB, cap: 'Panel blok B dekat cerobong: jelaga' }] },
+      crew: [['Dimas Pratama (demo)', 'supervisor'], ['Sari Wulandari (demo)', 'pilot'], ['Yoga Saputra (demo)', 'spotter'], ['Ahmad Fauzi (demo)', 'hse']],
+      tasks: [['Pimpin briefing, pasang pembatas, serah terima ke klien', 0], ['Terbangkan drone; bersihkan blok A-D sesuai rencana terbang', 1], ['Spotter, ganti baterai, foto sebelum/sesudah', 2], ['Cek APD, angin, dan jalur aman di atap', 3]],
+      stopEvent: { idx: 1, stop: '09:05', resume: '09:30', note: 'Angin sempat 31 km/jam; ditunggu 25 menit sampai 12 km/jam, dicek ulang oleh Ahmad (K3) dan Dimas.' },
+      notes: '960 panel di blok A-D selesai dibersihkan 11.40. 12 baterai dipakai dalam 2 siklus pengisian. Jeda 25 menit karena angin kencang (lihat catatan stop-work). Blok B dekat cerobong perlu 2 kali lintasan.',
+      pairs: [{ label: 'Panel blok A', before: sA, after: solar('after', 'Sesudah: panel blok A') }, { label: 'Panel blok B (dekat cerobong)', before: sB, after: solar('after', 'Sesudah: panel blok B') }],
+      workDone: 'Pembersihan 960 panel surya (±2.400 m²) di blok A-D menggunakan drone dan air demineral, tanpa bahan kimia sesuai syarat klien. Area atap dirapikan, pembatas diangkat, dan diserahkan ke Ibu Maya pukul 12.10.',
+      issues: '2 panel di blok C ada retak rambut di sudut (sudah ada sebelum pembersihan, difoto saat inspeksi). Kotoran burung berat di blok A. Jelaga dari cerobong menempel di blok B.',
+      recs: 'Ganti 2 panel retak di blok C (garansi). Pasang pengusir burung di sisi utara. Jadwalkan pembersihan ulang 3 bulan lagi; blok B tiap 6 minggu.',
+      sign: ['Ibu Maya (demo)', 'Facility Manager'],
+    }, ctx));
+
+    // ---------- 2. Building façade ----------
+    const bSite = building('site', 'Survei: Gedung Demo Tower, 18 lantai'), bN = building('before', 'Sebelum: fasad utara lt. 10-12'), bE = building('before', 'Sebelum: fasad timur lt. 3-5');
+    p = ctx.newProject('[DEMO] Fasad Kaca Gedung Kantor — Sudirman', 'building', true); p.id = 'demo-building';
+    out.push(complete(p, {
+      surveyDate, job, start: '07:00', wind: 14, weather: 'cloudy', stepMinutes: 45,
+      survey: { client: 'PT Demo Properti Prima (fiktif)', contact: 'Bapak Hendra, Building Manager (demo) — 0812-0000-2222', address: 'Gedung Demo Tower, Jl. Jend. Sudirman Kav. 00, Jakarta Selatan', buildingType: 'office', area: 3200, height: '18 lantai (±72 m)',
+        access: 'Gondola BMU di atap (kunci di engineering). Akses atap lewat lift barang ke lt. 18 lalu tangga. Kerja 07.00-17.00; area drop di jalur pejalan kaki sisi utara harus ditutup.', water: 'yes', waterNote: 'Titik air di atap dan basement', power: 'yes', powerNote: 'Panel listrik gondola 380V di atap',
+        hazards: 'Kerja di ketinggian 72 m; angin kencang di atas lt. 12; jalur pejalan kaki ramai di bawah sisi utara; titik angkur sisi barat belum diinspeksi tahun ini.', chemicals: 'Pembersih kaca pH netral saja; tidak boleh mengenai kusen aluminium anodized. Air bilasan tidak boleh ke taman.',
+        surveyor: 'Rina Kusuma (demo)', surveyDate,
+        photos: [{ id: 'pb1', src: bSite, cap: 'Gedung tampak depan' }, { id: 'pb2', src: bN, cap: 'Fasad utara lt. 10-12: noda air & debu' }, { id: 'pb3', src: bE, cap: 'Fasad timur lt. 3-5' }] },
+      crew: [['Bambang Setiawan (demo)', 'supervisor'], ['Rudi Hartono (demo)', 'gondola'], ['Eko Prasetyo (demo)', 'rope'], ['Fajar Nugroho (demo)', 'rope'], ['Ahmad Fauzi (demo)', 'hse']],
+      tasks: [['Pimpin briefing, koordinasi dengan building manager', 0], ['Operasikan gondola fasad utara', 1], ['Rope access fasad timur', 2], ['Rope access fasad timur & cek tali', 3], ['Jaga zona jatuh di bawah, cek angin per jam', 4]],
+      incidents: [{ time: '10:20', type: 'nearmiss', desc: 'Squeegee terlepas dari tangan teknisi di lt. 4, tertahan tali pengikat alat (tidak jatuh ke bawah).', action: 'Pekerjaan berhenti 10 menit; semua alat dicek ulang terikat lanyard alat. Dibahas di briefing siang.' }],
+      notes: 'Fasad utara (gondola) dan timur (rope access) selesai 15.30. Angin naik ke 22 km/jam pukul 13.00, masih di bawah batas 35 km/jam. Zona jatuh dijaga sepanjang hari.',
+      pairs: [{ label: 'Fasad utara lt. 10-12', before: bN, after: building('after', 'Sesudah: fasad utara lt. 10-12') }, { label: 'Fasad timur lt. 3-5', before: bE, after: building('after', 'Sesudah: fasad timur lt. 3-5') }],
+      workDone: 'Pembersihan kaca fasad utara dan timur (±3.200 m²) lantai 2-18 dengan gondola dan rope access, menggunakan pembersih pH netral sesuai syarat klien. Kusen dilindungi; air bilasan ditampung.',
+      issues: '3 panel kaca lt. 11 sisi utara ada noda kerak air keras yang tidak hilang dengan pembersih netral. Sealant kaca lt. 7 sisi timur retak (berisiko bocor).',
+      recs: 'Perbaiki sealant lt. 7 timur sebelum musim hujan. Untuk kerak lt. 11 perlu poles kaca khusus (penawaran terpisah). Pembersihan fasad rutin tiap 4 bulan.',
+      sign: ['Bapak Hendra (demo)', 'Building Manager'],
+    }, ctx));
+
+    // ---------- 3. Deep cleaning ----------
+    const dK = room('before', 'Sebelum: dapur', 'kitchen'), dB = room('before', 'Sebelum: kamar mandi utama', 'bath'), dL = room('before', 'Sebelum: ruang keluarga', 'living');
+    p = ctx.newProject('[DEMO] Deep Cleaning Rumah — Bintaro', 'deep', true); p.id = 'demo-deep';
+    out.push(complete(p, {
+      surveyDate, job, start: '08:00', wind: 5, weather: 'clear', stepMinutes: 40,
+      survey: { client: 'Keluarga Demo Santoso (fiktif)', contact: 'Ibu Lina (demo) — 0812-0000-3333', address: 'Jl. Demo Melati No. 12, Sektor 9, Bintaro, Tangerang Selatan', buildingType: 'house', area: 180, height: '2 lantai',
+        access: 'Mobil parkir di depan rumah. Akses 08.00-17.00; pemilik ada di rumah. Barang pecah belah di lemari kaca jangan dipindah.', water: 'yes', waterNote: 'Kran taman dan kamar mandi', power: 'yes', powerNote: 'Stop kontak tiap ruangan; maks. 2 mesin sekaligus (daya 2.200 VA)',
+        hazards: 'Lantai marmer licin saat basah; tangga tanpa karpet; ada anak kecil dan kucing di rumah; stop kontak terbuka di dapur.', chemicals: 'Tanpa pemutih/klorin dan tanpa pewangi kuat (anak & kucing). Gunakan produk ramah lingkungan; marmer hanya pembersih pH netral.',
+        surveyor: 'Rina Kusuma (demo)', surveyDate,
+        photos: [{ id: 'pd1', src: dK, cap: 'Dapur: minyak & kerak di kompor' }, { id: 'pd2', src: dB, cap: 'Kamar mandi utama: kerak & jamur nat' }, { id: 'pd3', src: dL, cap: 'Ruang keluarga: noda di lantai' }] },
+      crew: [['Wati Rahayu (demo)', 'supervisor'], ['Joko Susilo (demo)', 'cleaner'], ['Nina Marlina (demo)', 'cleaner']],
+      tasks: [['Briefing, cek kimia sesuai pembatasan, inspeksi akhir bersama klien', 0], ['Dapur & ruang keluarga', 1], ['Kamar mandi & kamar tidur', 2]],
+      notes: 'Semua ruangan selesai 15.10. Kucing dikurung di teras belakang selama pekerjaan atas permintaan pemilik. Tidak ada bahan kimia keras dipakai.',
+      pairs: [{ label: 'Dapur', before: dK, after: room('after', 'Sesudah: dapur', 'kitchen') }, { label: 'Kamar mandi utama', before: dB, after: room('after', 'Sesudah: kamar mandi utama', 'bath') }, { label: 'Ruang keluarga', before: dL, after: room('after', 'Sesudah: ruang keluarga', 'living') }],
+      workDone: 'Deep cleaning rumah 2 lantai (±180 m²): dapur (degreasing kompor, kabinet, backsplash), 3 kamar mandi (kerak & jamur nat), ruang keluarga, 3 kamar tidur, tangga. Semua produk ramah lingkungan tanpa klorin sesuai permintaan klien.',
+      issues: 'Nat keramik kamar mandi utama sudah menghitam permanen di beberapa bagian (tidak hilang dengan pembersih non-klorin). Kran wastafel dapur bocor kecil.',
+      recs: 'Pertimbangkan regrouting nat kamar mandi utama. Perbaiki kran dapur. Pembersihan rutin bulanan untuk dapur dan kamar mandi.',
+      sign: ['Ibu Lina (demo)', 'Pemilik rumah'],
+    }, ctx));
+
+    return out;
+  }
+
+  window.SCS_DEMO = { build };
+})();
+
+</script>
+<script>
 /* SCS Operations — main app. Plain JavaScript, no build step, no server.
  * Data lives on this device in IndexedDB. Backup/restore is a JSON file. */
 (function () {
@@ -980,7 +1228,7 @@ window.SCS_I18N = {
   const I18N = window.SCS_I18N;
   const DEFAULTS = window.SCS_DEFAULTS;
   const STEPS = [1, 2, 3, 4, 5];
-  const MIN_SURVEY_PHOTOS = 2;
+  const APP_VERSION = 'v3 · 2026-12-16';
   const SERVICES = ['solar', 'building', 'deep'];
   const CATS = ['safety', 'drone', 'tools', 'chem', 'permit', 'insurance'];
   const ROLES = ['supervisor', 'pilot', 'spotter', 'cleaner', 'rope', 'gondola', 'hse', 'other'];
@@ -1002,6 +1250,7 @@ window.SCS_I18N = {
   /* ---------- state ---------- */
   const S = { settings: null, projects: {}, route: { view: 'home' } };
   const lang = () => (S.settings && S.settings.lang) || 'id';
+  const P = () => S.settings.params;
   function t(key, vars) {
     let s = (I18N[lang()] && I18N[lang()][key]) || I18N.id[key] || key;
     if (vars) Object.keys(vars).forEach((k) => { s = s.split('{' + k + '}').join(vars[k]); });
@@ -1098,7 +1347,7 @@ window.SCS_I18N = {
       if (!(Number(p.survey.area) > 0)) m.push(blank(p.survey.area) ? t('m_field', { f: t('area') }) : t('m_area'));
       need('survey.access', 'access'); need('survey.water', 'water'); need('survey.power', 'power');
       need('survey.hazards', 'hazards'); need('survey.chemicals', 'chemicals');
-      const c = (p.survey.photos || []).length; if (c < MIN_SURVEY_PHOTOS) m.push(t('m_photos', { n: MIN_SURVEY_PHOTOS, c: c }));
+      const c = (p.survey.photos || []).length; const mp = Number(P().minPhotos) || 0; if (c < mp) m.push(t('m_photos', { n: mp, c: c }));
       need('survey.surveyor', 'surveyor'); need('survey.surveyDate', 'surveyDate');
     } else if (step === 2) {
       const s = p.schedule;
@@ -1106,11 +1355,10 @@ window.SCS_I18N = {
       if (s.startDate && s.endDate && s.endDate < s.startDate) m.push(t('m_endBeforeStart'));
       if (s.endDate && s.backupDate && s.backupDate <= s.endDate) m.push(t('m_backupAfter'));
       const crew = s.crew || [];
-      if (crew.length < 2) m.push(t('m_crewMin', { n: 2 }));
+      const mc = Number(P().minCrew) || 0; if (crew.length < mc) m.push(t('m_crewMin', { n: mc }));
       if (crew.some((c) => blank(c.name) || blank(c.role))) m.push(t('m_crewIncomplete'));
       const roles = crew.filter((c) => !blank(c.name)).map((c) => c.role);
-      if (!roles.includes('supervisor')) m.push(t('m_role', { r: t('role_supervisor') }));
-      if (p.service === 'solar' && !roles.includes('pilot')) m.push(t('m_role', { r: t('role_pilot') }));
+      (P().roles[p.service] || []).forEach((rl) => { if (!roles.includes(rl)) m.push(t('m_role', { r: t('role_' + rl) })); });
       const tasks = s.tasks || [];
       if (!tasks.length) m.push(t('m_tasks'));
       else if (tasks.some((x) => blank(x.text) || blank(x.who))) m.push(t('m_taskIncomplete'));
@@ -1126,13 +1374,14 @@ window.SCS_I18N = {
       need('job.checkTime', 'checkTime');
       if (blank(j.wind)) m.push(t('m_wind'));
       need('job.weather', 'weather');
+      if (windHigh(p)) m.push(t('m_windHigh', { w: j.wind, l: windLimit(p) }));
       const unanswered = j.stopItems.filter((it) => !j.stopAns[it.k]).length;
       if (unanswered) m.push(t('m_stopAnswer', { c: unanswered }));
       j.stopItems.forEach((it) => { if (j.stopAns[it.k] === 'present') m.push(t('m_stopActive', { i: itemText(it) })); });
       need('job.briefTime', 'briefTime'); need('job.briefedBy', 'briefedBy');
       j.briefItems.forEach((it) => { if (it.req && !j.briefDone[it.k]) m.push(t('m_brief', { i: itemText(it) })); });
       const att = (p.schedule.crew || []).filter((c) => j.att[c.id]).length;
-      if (att < 2) m.push(t('m_attendees'));
+      const ma = Number(P().minAttendees) || 0; if (att < ma) m.push(t('m_attendees', { n: ma }));
       j.sop.forEach((it) => { if (it.req && !j.sopDone[it.k]) m.push(t('m_sop', { i: itemText(it) })); });
       if (!j.incidents.length && !j.noIncidents) m.push(t('m_incident'));
       if (j.incidents.some((x) => blank(x.type) || blank(x.desc) || blank(x.action))) m.push(t('m_incIncomplete'));
@@ -1146,6 +1395,8 @@ window.SCS_I18N = {
     }
     return m;
   }
+  const windLimit = (p) => Number((P().wind || {})[p.service]) || 0;
+  const windHigh = (p) => windLimit(p) > 0 && !blank(p.job.wind) && Number(p.job.wind) > windLimit(p);
   function unlocked(p, step) { for (let s = 1; s < step; s++) { if (!p.done[s] || validate(p, s).length) return false; } return true; }
   function currentStep(p) { for (const s of STEPS) { if (!p.done[s]) return s; } return 6; }
   const isComplete = (p) => STEPS.every((s) => p.done[s] && !validate(p, s).length);
@@ -1198,18 +1449,18 @@ window.SCS_I18N = {
     document.querySelectorAll('nav.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.view === r.view || (r.view === 'project' && a.dataset.view === 'home')));
     if (r.view === 'project' && S.projects[r.id]) m.innerHTML = viewProject(S.projects[r.id], r.step);
     else if (r.view === 'templates') m.innerHTML = viewTemplates();
-    else if (r.view === 'backup') { m.innerHTML = viewBackup(); fillBackupInfo(); }
+    else if (r.view === 'settings') { m.innerHTML = viewSettings(); fillBackupInfo(); }
     else m.innerHTML = viewHome();
     initSignature();
   }
   // Re-render while keeping focus, cursor and scroll position.
   function rerender() {
     setTimeout(() => {
-      const a = document.activeElement; const key = a && (a.dataset.b || a.dataset.t);
+      const a = document.activeElement; const key = a && (a.dataset.b || a.dataset.t || a.dataset.s);
       const sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
       const y = window.scrollY; render(); window.scrollTo(0, y);
       if (key) {
-        const el = document.querySelector('[data-b="' + CSS.escape(key) + '"],[data-t="' + CSS.escape(key) + '"]');
+        const el = document.querySelector('[data-b="' + CSS.escape(key) + '"],[data-t="' + CSS.escape(key) + '"],[data-s="' + CSS.escape(key) + '"]');
         if (el) { el.focus({ preventScroll: true }); try { if (sel && el.setSelectionRange) el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* not a text field */ } }
       }
     }, 0);
@@ -1244,7 +1495,17 @@ window.SCS_I18N = {
       '<div class="field"><label for="np_svc">' + esc(t('service')) + ' <span class="req">*</span></label><select id="np_svc" name="service" required>' + opts(SERVICES, 'svc_', '', true) + '</select></div>' +
       '<label class="check"><input type="checkbox" name="example"> ' + esc(t('markExample')) + '</label>' +
       '<div class="row"><button class="btn primary" type="submit">' + esc(t('create')) + '</button><button class="btn" type="button" data-act="toggle-new">' + esc(t('cancel')) + '</button></div></form>' +
-      (cards ? '<div class="plist">' + cards + '</div>' : '<p class="empty">' + esc(t('noProjects')) + '</p>');
+      backupReminder() +
+      (cards ? '<div class="plist">' + cards + '</div>' : '<p class="empty">' + esc(t('noProjects')) + '</p>') +
+      (list.some((p) => isDemo(p)) ? '' : card('🎬 ' + esc(list.length ? t('demoTitle') : t('firstTime') + ' ' + t('demoTitle')), '<p class="muted">' + esc(t('demoIntro')) + '</p><button class="btn primary big" data-act="demo-load">' + esc(t('loadDemo')) + '</button>', 'democard')) +
+      '<details class="card guide"' + (list.length ? '' : ' open') + '><summary>📘 ' + esc(t('guideTitle')) + '</summary><ol>' + I18N[lang()].guide.map((g) => '<li>' + esc(g) + '</li>').join('') + '</ol></details>';
+  }
+  const isDemo = (p) => String(p.id).startsWith('demo-');
+  function backupReminder() {
+    const real = Object.values(S.projects).filter((p) => !p.example).length; if (!real) return '';
+    const lb = S.settings.lastBackup; const days = lb ? Math.floor((Date.now() - lb) / 86400000) : null;
+    if (days != null && days < 7) return '';
+    return '<div class="remind">💾 ' + esc(days == null ? t('backupNever') : t('backupReminder', { d: days })) + ' <button class="btn small" data-act="backup">' + esc(t('backupNow')) + '</button></div>';
   }
 
   /* ---------- project ---------- */
@@ -1262,12 +1523,14 @@ window.SCS_I18N = {
     else h += '<h3>✓ ' + esc(t('allDone')) + '</h3>';
     if (done) {
       h += '<p class="okmsg">✓ ' + esc(t(step === 5 ? 'completed' : 'stepDone')) + (p.doneAt[step] ? ' · ' + new Date(p.doneAt[step]).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID') : '') + '</p>';
-      h += '<button class="btn" data-act="reopen" data-step="' + step + '">' + esc(t('reopen')) + '</button>';
+      h += isEditing(p, step) ? '<button class="btn primary big" data-act="edit-done">' + esc(t('editDone')) + '</button>'
+        : '<button class="btn big" data-act="edit-step">' + esc(t('editStep')) + '</button>';
     } else {
       h += '<button class="btn primary big" data-act="complete" data-step="' + step + '"' + (miss.length ? ' disabled' : '') + '>' + esc(t(step === 5 ? 'finishProject' : 'completeStep')) + '</button>';
     }
     return h + '</section>';
   }
+  const isEditing = (p, step) => S.editing && S.editing.id === p.id && S.editing.step === step;
   function stopActive(p) { return p.job.stopItems.filter((it) => p.job.stopAns[it.k] === 'present'); }
 
   function viewProject(p, step) {
@@ -1275,20 +1538,32 @@ window.SCS_I18N = {
     const miss = validate(p, step).length;
     let h = '<div class="phead"><a href="#/" class="back">← ' + esc(t('projects')) + '</a>' +
       '<h2>' + esc(p.name) + (p.example ? ' <span class="pill ex">' + esc(t('example')) + '</span>' : '') + '</h2>' +
-      '<div class="muted">' + esc(t('svc_' + p.service)) + (p.survey.client ? ' · ' + esc(p.survey.client) : '') + '</div></div>';
+      '<div class="muted">' + esc(t('svc_' + p.service)) + (p.survey.client ? ' · ' + esc(p.survey.client) : '') + '</div>' +
+      '<button class="btn small" data-act="proj-panel">⚙️ ' + esc(t('editProject')) + '</button></div>';
+    if (S.projPanel === p.id) h += projPanel(p);
     if (p.example) h += '<div class="exbanner">' + esc(t('exampleLong')) + '</div>';
     if (stopActive(p).length) h += '<div class="stopbanner">⛔ ' + esc(t('stopBanner')) + '</div>';
     h += stepperHTML(p, step);
-    h += '<h2 class="steph">' + esc(t('step')) + ' ' + step + ': ' + esc(t('step' + step)) + (miss && unlocked(p, step) && !p.done[step] ? ' <a class="chip" href="#gate" data-act="jump-gate">' + miss + ' ↓</a>' : '') + '</h2>';
+    const ed = isEditing(p, step);
+    h += '<h2 class="steph">' + esc(t('step')) + ' ' + step + ': ' + esc(t('step' + step)) + (miss && unlocked(p, step) && (!p.done[step] || ed) ? ' <a class="chip" href="#gate" data-act="jump-gate">' + miss + ' ↓</a>' : '') +
+      (p.done[step] && !ed && unlocked(p, step) ? ' <button class="btn small" data-act="edit-step">✏️ ' + esc(t('edit')) + '</button>' : '') + '</h2>';
+    if (ed) h += '<div class="editbar">✏️ ' + esc(t('editing')) + ' <button class="btn small primary" data-act="edit-done">' + esc(t('editDone')) + '</button></div>';
     if (!unlocked(p, step)) {
       let first = 1; while (first < step && p.done[first] && !validate(p, first).length) first++;
       return h + '<section class="card locked"><p>🔒 ' + esc(t('locked')) + '</p><a class="btn primary" href="#/p/' + p.id + '/' + first + '">' + esc(t('step')) + ' ' + first + ': ' + esc(t('step' + first)) + ' →</a></section>';
     }
-    h += '<fieldset class="stepbody"' + (p.done[step] ? ' disabled' : '') + '>' + [null, step1, step2, step3, step4, step5][step](p) + '</fieldset>';
+    h += '<fieldset class="stepbody"' + (p.done[step] && !ed ? ' disabled' : '') + '>' + [null, step1, step2, step3, step4, step5][step](p) + '</fieldset>';
     h += gateHTML(p, step);
     if (step === 5) h += pdfCard(p);
-    h += '<p class="danger-zone"><button class="btn link danger" data-act="del-project">' + esc(t('delete')) + ' ' + esc(t('projects').toLowerCase()) + '</button></p>';
     return h;
+  }
+  function projPanel(p) {
+    return card('⚙️ ' + esc(t('editProject')),
+      '<div class="field"><label for="pp_name">' + esc(t('projectName')) + '</label><input id="pp_name" data-b="name" data-rr value="' + esc(p.name) + '"></div>' +
+      '<label class="check"><input type="checkbox" data-b="example"' + (p.example ? ' checked' : '') + '> ' + esc(t('markExample')) + '</label>' +
+      '<div class="stack"><button class="btn" data-act="proj-dup">📄 ' + esc(t('duplicate')) + '</button><small class="muted">' + esc(t('duplicateHint')) + '</small>' +
+      '<button class="btn" data-act="proj-share">📤 ' + esc(t('shareProject')) + '</button><small class="muted">' + esc(t('shareProjectHint')) + '</small>' +
+      '<button class="btn danger" data-act="del-project">🗑 ' + esc(t('delete')) + '</button></div>', 'projpanel');
   }
 
   function photoGrid(p, path, removable) {
@@ -1316,7 +1591,7 @@ window.SCS_I18N = {
       card(esc(t('hazards')) + ' & ' + esc(t('chemicals').toLowerCase()),
         field(p, t('hazards'), 'survey.hazards', { req: true, rows: 3, hint: t('hazardsHint') }) +
         field(p, t('chemicals'), 'survey.chemicals', { req: true, rows: 2, hint: t('chemicalsHint') })) +
-      card(esc(t('photos')) + ' <span class="req">*</span> <small class="muted">(' + esc(t('minPhotos', { n: MIN_SURVEY_PHOTOS })) + ')</small>',
+      card(esc(t('photos')) + ' <span class="req">*</span> <small class="muted">(' + esc(t('minPhotos', { n: P().minPhotos })) + ')</small>',
         photoGrid(p, 'survey.photos', true) +
         '<label class="btn upload">📷 ' + esc(t('addPhoto')) + '<input type="file" accept="image/*" multiple data-photo-add="survey.photos" hidden></label>') +
       card('', '<div class="grid2">' + field(p, t('surveyor'), 'survey.surveyor', { req: true }) + field(p, t('surveyDate'), 'survey.surveyDate', { req: true, type: 'date' }) + '</div>');
@@ -1339,7 +1614,9 @@ window.SCS_I18N = {
       '</div><button class="x" data-act="list-del" data-path="schedule.tasks" data-i="' + i + '" aria-label="' + esc(t('remove')) + '">×</button></div>').join('');
     return card('', '<div class="grid2">' + field(p, t('startDate'), 'schedule.startDate', { req: true, type: 'date' }) + field(p, t('endDate'), 'schedule.endDate', { req: true, type: 'date' }) +
         field(p, t('startTime'), 'schedule.startTime', { type: 'time' }) + field(p, t('backupDate'), 'schedule.backupDate', { req: true, type: 'date', hint: t('backupHint') }) + '</div>') +
-      card(esc(t('crew')) + ' <span class="req">*</span>', crew + '<button class="btn" data-act="crew-add">+ ' + esc(t('addCrew')) + '</button>') +
+      card(esc(t('crew')) + ' <span class="req">*</span>', crew + '<div class="row wrap"><button class="btn" data-act="crew-add">+ ' + esc(t('addCrew')) + '</button>' +
+        ((P().roster || []).filter((c) => !blank(c.name)).length ? '<select class="roster-pick" data-roster aria-label="' + esc(t('addFromRoster')) + '"><option value="">' + esc(t('addFromRoster')) + '</option>' +
+          P().roster.map((c, i) => blank(c.name) ? '' : '<option value="' + i + '">' + esc(c.name) + (c.role ? ' — ' + esc(t('role_' + c.role)) : '') + '</option>').join('') + '</select>' : '') + '</div>') +
       card(esc(t('tasks')) + ' <span class="req">*</span>', tasks + '<button class="btn" data-act="task-add">+ ' + esc(t('addTask')) + '</button>');
   }
 
@@ -1378,7 +1655,7 @@ window.SCS_I18N = {
       '<div class="field"><label>' + esc(t('incDesc')) + '</label><textarea rows="2" data-b="job.incidents.' + i + '.desc">' + esc(x.desc) + '</textarea></div>' +
       '<div class="field"><label>' + esc(t('incAction')) + '</label><textarea rows="2" data-b="job.incidents.' + i + '.action">' + esc(x.action) + '</textarea></div>' +
       '<button class="x" data-act="list-del" data-path="job.incidents" data-i="' + i + '" aria-label="' + esc(t('remove')) + '">×</button></div>').join('');
-    return card('⛅ ' + esc(t('weatherCheck')), '<div class="grid3">' + field(p, t('checkTime'), 'job.checkTime', { req: true, type: 'time' }) +
+    return (windHigh(p) ? '<div class="stopbanner">💨 ' + esc(t('windBanner')) + ' (' + esc(j.wind) + ' > ' + windLimit(p) + ' km/h)</div>' : '') + card('⛅ ' + esc(t('weatherCheck')), (windLimit(p) ? '<p class="muted">' + esc(t('windLimit', { s: t('svcShort_' + p.service) })) + ': <b>' + windLimit(p) + '</b>' + (P().windOk ? '' : ' <span class="verify">[VERIFY]</span>') + '</p>' : '') + '<div class="grid3">' + field(p, t('checkTime'), 'job.checkTime', { req: true, type: 'time' }) +
         field(p, t('wind'), 'job.wind', { req: true, type: 'number' }) + field(p, t('weather'), 'job.weather', { req: true, options: ['clear', 'cloudy', 'drizzle', 'rain', 'storm'], prefix: 'w_' }) + '</div>') +
       card('⛔ ' + esc(t('stopWork')) + ' <span class="req">*</span>', '<p class="muted">' + esc(t('stopWorkIntro')) + '</p>' + (stopActive(p).length ? '<div class="stopbanner">⛔ ' + esc(t('stopBanner')) + '</div>' : '') + stops + log, 'stopcard') +
       card('🦺 ' + esc(t('briefing')), '<div class="grid2">' + field(p, t('briefTime'), 'job.briefTime', { req: true, type: 'time' }) + field(p, t('briefedBy'), 'job.briefedBy', { req: true }) + '</div>' +
@@ -1466,13 +1743,44 @@ window.SCS_I18N = {
       '<div class="subtabs main">' + tabs + '</div>' + svcs +
       '<p class="muted">✓ ' + nOk + ' / ' + list.length + '</p>' + items +
       '<button class="btn primary" data-act="tpl-add" data-list="' + listPath + '">+ ' + esc(t('addItem')) + '</button>' +
+      card('📤 ' + esc(t('tplShare')), '<p class="muted">' + esc(t('tplShareHint')) + '</p><div class="row wrap"><button class="btn primary" data-act="tpl-export">📤 ' + esc(t('tplShare')) + '</button>' +
+        '<label class="btn upload">📥 ' + esc(t('tplImport')) + '<input type="file" accept=".json,application/json" data-tpl-import hidden></label></div>') +
       '<p class="danger-zone"><button class="btn link danger" data-act="tpl-reset">' + esc(t('resetTpl')) + '</button></p>';
+  }
+
+  /* ---------- settings ---------- */
+  function sfield(label, path, type, extra) {
+    const v = getPath(P(), path); const id = 's_' + path.replace(/\./g, '_');
+    return '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" data-s="' + path + '" type="' + (type || 'text') + '"' + (type === 'number' ? ' inputmode="numeric" min="0" step="1"' : '') + ' value="' + esc(v) + '"' + (extra || '') + '></div>';
+  }
+  function viewSettings() {
+    const pr = P();
+    const roles = '<table class="roles"><thead><tr><th></th>' + SERVICES.map((s) => '<th>' + esc(t('svcShort_' + s)) + '</th>').join('') + '</tr></thead><tbody>' +
+      ROLES.filter((r) => r !== 'other').map((r) => '<tr><td>' + esc(t('role_' + r)) + '</td>' + SERVICES.map((s) => '<td><input type="checkbox" data-role="' + s + '.' + r + '"' + ((pr.roles[s] || []).includes(r) ? ' checked' : '') + ' aria-label="' + esc(t('svcShort_' + s) + ' ' + t('role_' + r)) + '"></td>').join('') + '</tr>').join('') + '</tbody></table>';
+    const roster = (pr.roster || []).map((c, i) => '<div class="rowitem"><div class="grid3">' +
+      '<div class="field"><label>' + esc(t('crewName')) + '</label><input data-s="roster.' + i + '.name" value="' + esc(c.name) + '"></div>' +
+      '<div class="field"><label>' + esc(t('role')) + '</label><select data-s="roster.' + i + '.role">' + opts(ROLES, 'role_', c.role) + '</select></div>' +
+      '<div class="field"><label>' + esc(t('phone')) + '</label><input type="tel" data-s="roster.' + i + '.phone" value="' + esc(c.phone) + '"></div></div>' +
+      '<button class="x" data-act="roster-del" data-i="' + i + '" aria-label="' + esc(t('remove')) + '">×</button></div>').join('');
+    const hasDemo = Object.values(S.projects).some(isDemo);
+    return '<h2>' + esc(t('settings')) + '</h2>' +
+      card('🏢 ' + esc(t('company')), sfield(t('companyName'), 'company.name') + sfield(t('companyAddress'), 'company.address') + '<div class="grid2">' + sfield(t('companyPhone'), 'company.phone', 'tel') + sfield(t('companyEmail'), 'company.email', 'email') + '</div>') +
+      card('👷 ' + esc(t('roster')), '<p class="muted">' + esc(t('rosterHint')) + '</p>' + (roster || '<p class="muted">' + esc(t('rosterEmpty')) + '</p>') + '<button class="btn" data-act="roster-add">+ ' + esc(t('addCrew')) + '</button>') +
+      card('📏 ' + esc(t('rules')), '<div class="grid3">' + sfield(t('minPhotos'), 'minPhotos', 'number') + sfield(t('minCrew'), 'minCrew', 'number') + sfield(t('minAttendees'), 'minAttendees', 'number') + '</div>' +
+        '<h4>' + esc(t('requiredRoles')) + '</h4>' + roles) +
+      card('💨 ' + esc(t('windTitle')) + (pr.windOk ? ' <span class="pill ok">✓ ' + esc(t('approvedBy', { b: pr.windBy })) + '</span>' : ' <span class="verify">[VERIFY]</span>'),
+        '<p class="muted">' + esc(t('windIntro')) + '</p>' + SERVICES.map((s) => sfield(t('windLimit', { s: t('svcShort_' + s) }), 'wind.' + s, 'number')).join('') +
+        (pr.windOk ? '<button class="btn small" data-act="wind-unapprove">' + esc(t('unapprove')) + '</button>' : '<button class="btn small" data-act="wind-approve">✓ ' + esc(t('approve')) + '</button>')) +
+      viewBackup() + installCard() +
+      card('🎬 ' + esc(t('demoTitle')), '<p class="muted">' + esc(t('demoIntro')) + '</p><div class="row wrap"><button class="btn" data-act="demo-load">' + esc(t('loadDemo')) + '</button>' +
+        (hasDemo ? '<button class="btn danger" data-act="demo-remove">' + esc(t('removeDemo')) + '</button>' : '') + '</div>') +
+      '<p class="muted center">' + esc(t('version')) + ': ' + APP_VERSION + '</p>';
   }
 
   /* ---------- backup ---------- */
   function viewBackup() {
     const lb = S.settings.lastBackup;
-    return '<h2>' + esc(t('backupTitle')) + '</h2><p class="muted">' + esc(t('backupIntro')) + '</p>' +
+    return '<h3 class="sect">💾 ' + esc(t('backupTitle')) + '</h3><p class="muted">' + esc(t('backupIntro')) + '</p>' +
       card('', '<p>' + esc(t('lastBackup')) + ': <b>' + (lb ? esc(new Date(lb).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID')) : esc(t('never'))) + '</b></p>' +
         '<p>' + esc(t('projects')) + ': <b>' + Object.keys(S.projects).length + '</b> · ' + esc(t('storage')) + ': <b id="storeinfo">…</b></p>' +
         '<button class="btn primary big" data-act="backup">⬇ ' + esc(t('exportBackup')) + '</button>') +
@@ -1480,7 +1788,7 @@ window.SCS_I18N = {
         '<label class="check"><input type="radio" name="rmode" value="merge" checked> ' + esc(t('restoreMerge')) + '</label>' +
         '<label class="check"><input type="radio" name="rmode" value="replace"> ' + esc(t('restoreReplace')) + '</label></fieldset>' +
         '<label class="btn upload">⬆ ' + esc(t('restoreBackup')) + '<input type="file" accept=".json,application/json" data-restore hidden></label>') +
-      card('', '<p id="offline" class="muted"></p>') + installCard();
+      card('', '<p id="offline" class="muted"></p>');
   }
   function installCard() {
     if (isStandalone()) return card('📱 ' + esc(t('installTitle')), '<p class="okmsg">✓ ' + esc(t('installedOk')) + '</p>');
@@ -1511,7 +1819,7 @@ window.SCS_I18N = {
   }
   function doBackup() {
     flushSaves();
-    const data = { app: 'scs-ops', format: 1, exportedAt: new Date().toISOString(), settings: { lang: S.settings.lang, templates: S.settings.templates }, projects: Object.values(S.projects) };
+    const data = { app: 'scs-ops', format: 1, exportedAt: new Date().toISOString(), settings: { lang: S.settings.lang, templates: S.settings.templates, params: S.settings.params }, projects: Object.values(S.projects) };
     saveFile('scs-ops-backup-' + today() + '.json', new Blob([JSON.stringify(data)], { type: 'application/json' }));
     S.settings.lastBackup = Date.now(); saveSettings(); rerender();
   }
@@ -1521,7 +1829,7 @@ window.SCS_I18N = {
     if (!data || data.app !== 'scs-ops' || !Array.isArray(data.projects)) { alert(t('restoreBad')); return; }
     if (mode === 'replace') { await DB.clearProjects(); S.projects = {}; }
     for (const p of data.projects) { if (p && p.id) { S.projects[p.id] = p; await DB.putProject(p); } }
-    if (data.settings && data.settings.templates) { S.settings.templates = data.settings.templates; await saveSettings(); }
+    if (data.settings && data.settings.templates) { S.settings.templates = data.settings.templates; if (data.settings.params) S.settings.params = mergeParams(data.settings.params); await saveSettings(); }
     alert(t('restoreDone', { n: data.projects.length })); rerender();
   }
 
@@ -1530,8 +1838,9 @@ window.SCS_I18N = {
     const h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'p' && h[1]) S.route = { view: 'project', id: h[1], step: parseInt(h[2], 10) || 1 };
     else if (h[0] === 'templates') S.route = { view: 'templates', tab: h[1] || 'equipment', svc: h[2] || 'solar' };
-    else if (h[0] === 'backup') S.route = { view: 'backup' };
+    else if (h[0] === 'settings' || h[0] === 'backup') S.route = { view: 'settings' };
     else S.route = { view: 'home' };
+    if (!S.editing || S.route.view !== 'project' || S.editing.id !== S.route.id || S.editing.step !== S.route.step) S.editing = null;
     render(); window.scrollTo(0, 0);
   }
 
@@ -1543,6 +1852,14 @@ window.SCS_I18N = {
       setPath(tpl(), path, v);
       const item = getPath(tpl(), path.split('.').slice(0, -1).join('.'));
       if (item.ok) { item.ok = false; item.by = ''; rerender(); }
+      saveSettings().then(flashSaved);
+      return false;
+    }
+    if (el.dataset.s != null) { // settings screen
+      const path = el.dataset.s; let v = el.value;
+      if (el.type === 'number') v = el.value === '' ? 0 : Math.max(0, Number(el.value));
+      setPath(P(), path, v);
+      if (path.startsWith('wind.') && P().windOk) { P().windOk = false; P().windBy = ''; rerender(); }
       saveSettings().then(flashSaved);
       return false;
     }
@@ -1587,6 +1904,25 @@ window.SCS_I18N = {
       }
       p.job.stopAns[k] = v; saveProject(p); rerender(); return;
     }
+    if (el.dataset.role != null) {
+      const [svc, role] = el.dataset.role.split('.'); const list = P().roles[svc] || (P().roles[svc] = []);
+      const i = list.indexOf(role); if (el.checked && i < 0) list.push(role); if (!el.checked && i >= 0) list.splice(i, 1);
+      saveSettings().then(flashSaved); return;
+    }
+    if (el.dataset.roster != null && p) {
+      const c = P().roster[Number(el.value)];
+      if (c) p.schedule.crew.push({ id: uid(), name: c.name, role: c.role || '', phone: c.phone || '' });
+      saveProject(p); rerender(); return;
+    }
+    if (el.dataset.tplImport != null) {
+      let data = null; try { data = JSON.parse(await el.files[0].text()); } catch (err) { data = null; }
+      el.value = '';
+      const tp = data && (data.app === 'scs-ops-templates' ? data : (data.app === 'scs-ops' && data.settings ? { templates: data.settings.templates, params: data.settings.params } : null));
+      if (!tp || !tp.templates || !tp.templates.equipment) { alert(t('tplBad')); return; }
+      if (!confirm(t('tplImportQ'))) return;
+      S.settings.templates = tp.templates; if (tp.params) S.settings.params = mergeParams(tp.params);
+      await saveSettings(); alert(t('tplImported')); rerender(); return;
+    }
     if (el.dataset.restore != null) {
       const mode = (document.querySelector('input[name=rmode]:checked') || {}).value || 'merge';
       if (mode === 'replace' && !confirm(t('restoreReplace') + '?')) { el.value = ''; return; }
@@ -1594,6 +1930,7 @@ window.SCS_I18N = {
     }
     const isText = el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'date', 'time'].includes(el.type));
     if (isText && el.dataset.rr == null && el.dataset.t == null) { if (onValue(el)) refreshGate(); return; }
+    if (el.dataset.s != null) { onValue(el); return; }
     if (onValue(el) || el.dataset.t != null) rerender();
   });
   document.addEventListener('submit', (e) => {
@@ -1616,8 +1953,24 @@ window.SCS_I18N = {
         p.done[s] = true; p.doneAt[s] = Date.now(); saveProject(p, true);
         location.hash = '#/p/' + p.id + '/' + (s < 5 ? s + 1 : 5); if (s === 5) rerender(); break;
       }
-      case 'reopen': { const s = Number(b.dataset.step); p.done[s] = false; delete p.doneAt[s]; saveProject(p, true); rerender(); break; }
-      case 'del-project': if (confirm(t('deleteProjectQ', { n: p.name }))) { delete S.projects[p.id]; clearTimeout(timers[p.id]); DB.delProject(p.id).then(() => { location.hash = '#/'; }); } break;
+      case 'edit-step': S.editing = { id: p.id, step: r.step }; rerender(); break;
+      case 'edit-done': S.editing = null; saveProject(p, true); rerender(); window.scrollTo(0, 0); break;
+      case 'proj-panel': S.projPanel = S.projPanel === p.id ? null : p.id; rerender(); break;
+      case 'proj-dup': {
+        const q = newProject(p.name + ' ' + t('copySuffix'), p.service, false);
+        q.survey = clone(p.survey); q.survey.surveyDate = today();
+        q.schedule.crew = clone(p.schedule.crew); q.schedule.tasks = clone(p.schedule.tasks);
+        S.projects[q.id] = q; S.projPanel = null; saveProject(q, true).then(() => { location.hash = '#/p/' + q.id + '/1'; }); break;
+      }
+      case 'proj-share': flushSaves(); saveFile('scs-proyek-' + p.name.replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) + '.json', new Blob([JSON.stringify({ app: 'scs-ops', format: 1, exportedAt: new Date().toISOString(), projects: [p] })], { type: 'application/json' })); break;
+      case 'roster-add': (P().roster = P().roster || []).push({ name: '', role: '', phone: '' }); saveSettings(); rerender(); break;
+      case 'roster-del': P().roster.splice(Number(b.dataset.i), 1); saveSettings(); rerender(); break;
+      case 'wind-approve': { const by = prompt(t('approverQ')); if (by && by.trim()) { P().windOk = true; P().windBy = by.trim() + ' · ' + today(); saveSettings(); rerender(); } break; }
+      case 'wind-unapprove': P().windOk = false; P().windBy = ''; saveSettings(); rerender(); break;
+      case 'tpl-export': saveFile('scs-template-' + today() + '.json', new Blob([JSON.stringify({ app: 'scs-ops-templates', format: 1, exportedAt: new Date().toISOString(), templates: S.settings.templates, params: S.settings.params })], { type: 'application/json' })); break;
+      case 'demo-load': loadDemo(b); break;
+      case 'demo-remove': Object.values(S.projects).filter(isDemo).forEach((q) => { delete S.projects[q.id]; DB.delProject(q.id); }); rerender(); break;
+      case 'del-project': if (confirm(t('deleteProjectQ', { n: p.name }))) { S.projPanel = null; delete S.projects[p.id]; clearTimeout(timers[p.id]); DB.delProject(p.id).then(() => { location.hash = '#/'; }); } break;
       case 'photo-del': case 'list-del': { const list = getPath(p, b.dataset.path); list.splice(Number(b.dataset.i), 1); saveProject(p); rerender(); break; }
       case 'crew-add': p.schedule.crew.push({ id: uid(), name: '', role: '', phone: '' }); saveProject(p); rerender(); break;
       case 'task-add': p.schedule.tasks.push({ text: '', who: '' }); saveProject(p); rerender(); break;
@@ -1625,7 +1978,7 @@ window.SCS_I18N = {
       case 'pair-add': p.report.pairs.push({ label: '', before: '', after: '' }); if (!p.report.signDate) p.report.signDate = today(); saveProject(p); rerender(); break;
       case 'sig-clear': p.report.signature = ''; saveProject(p); rerender(); break;
       case 'refresh-tpl': if (confirm(t('refreshQ'))) { snapshotTemplates(p, false); saveProject(p); rerender(); } break;
-      case 'pdf': case 'pdf-dl': if (!validate(p, 5).length) { flushSaves(); window.SCS_PDF.build(p, { t, lang: lang(), itemText, approvalOf }).then((f) => saveFile(f.name, f.blob, act === 'pdf-dl' ? 'download' : null)).catch((err) => alert('PDF: ' + err.message)); } break;
+      case 'pdf': case 'pdf-dl': if (!validate(p, 5).length) { flushSaves(); window.SCS_PDF.build(p, { t, lang: lang(), itemText, approvalOf, params: P() }).then((f) => saveFile(f.name, f.blob, act === 'pdf-dl' ? 'download' : null)).catch((err) => alert('PDF: ' + err.message)); } break;
       case 'install': if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; rerender(); }); } break;
       case 'backup': doBackup(); break;
       case 'tpl-add': { const list = getPath(T, b.dataset.list); const isEq = b.dataset.list.startsWith('equipment'); list.push({ k: 'u' + uid(), id: t('newItem'), en: 'New item', req: true, cat: isEq ? 'tools' : undefined, ok: false, by: '' }); saveSettings(); rerender(); break; }
@@ -1636,6 +1989,25 @@ window.SCS_I18N = {
       case 'tpl-reset': if (confirm(t('resetQ'))) { S.settings.templates = clone(DEFAULTS); saveSettings(); rerender(); } break;
     }
   });
+  async function loadDemo(btn) {
+    if (!window.SCS_DEMO) return;
+    const old = btn.textContent; btn.disabled = true; btn.textContent = t('demoLoading');
+    try {
+      const list = await window.SCS_DEMO.build({ newProject, today, clone, P });
+      for (const q of list) { S.projects[q.id] = q; await DB.putProject(q); }
+      location.hash = '#/'; rerender();
+    } catch (err) { alert('Demo: ' + err.message); btn.disabled = false; btn.textContent = old; }
+  }
+  function showUpdate() {
+    if (document.getElementById('updbar')) return;
+    const d = document.createElement('div'); d.id = 'updbar'; d.className = 'updbar';
+    d.innerHTML = '🔄 ' + esc(t('updateReady')) + ' <button class="btn small primary" onclick="location.reload()">' + esc(t('reloadNow')) + '</button>';
+    document.body.appendChild(d);
+  }
+  function mergeParams(x) {
+    const d = clone(window.SCS_PARAMS); x = x || {};
+    return Object.assign(d, x, { company: Object.assign(d.company, x.company || {}), roles: Object.assign(d.roles, x.roles || {}), wind: Object.assign(d.wind, x.wind || {}), roster: Array.isArray(x.roster) ? x.roster : [] });
+  }
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (S.settings) rerender(); });
   window.addEventListener('appinstalled', () => { installEvt = null; });
@@ -1649,14 +2021,20 @@ window.SCS_I18N = {
     try { await DB.open(); } catch (e) { document.getElementById('main').innerHTML = '<p class="card">Storage is not available in this browser: ' + esc(e) + '</p>'; return; }
     S.settings = (await DB.getKV('settings')) || { lang: 'id', templates: clone(DEFAULTS), lastBackup: null };
     if (!S.settings.templates) S.settings.templates = clone(DEFAULTS);
+    S.settings.params = mergeParams(S.settings.params);
     await saveSettings();
     (await DB.allProjects()).forEach((p) => { S.projects[p.id] = p; });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        reg.addEventListener('updatefound', () => { const nw = reg.installing; if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(); }); });
+        reg.update().catch(() => {});
+      }).catch(() => {});
+    }
     parseRoute();
     document.body.classList.add('ready');
   }
-  window.SCS_APP = { S, validate, isComplete, saveFile };
+  window.SCS_APP = { S, validate, isComplete, saveFile, newProject, APP_VERSION };
   start();
 })();
 

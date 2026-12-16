@@ -1,7 +1,13 @@
-# SCS Operations — SOP app (versi 2)
+# SCS Operations — SOP app (versi 3)
 
 ## Alamat aplikasi / App address
 **https://vinkane30.github.io/scs-ops/** — buka di HP lalu pasang (lihat di bawah).
+
+## Semua bisa diubah dari dalam aplikasi
+- **Demo**: Proyek → "Lihat proyek demo" — 3 proyek contoh yang sempurna (panel surya, gedung, deep cleaning), lengkap dengan PDF. Hapus di Pengaturan.
+- **✏️ Ubah**: tombol di setiap langkah yang sudah selesai. **⚙️ Ubah proyek**: ganti nama, salin jadi proyek baru, bagikan, hapus.
+- **Template**: checklist peralatan, langkah SOP, briefing, stop-work (+ setujui [VERIFY]; bagikan/impor ke HP tim).
+- **Pengaturan**: kop PDF (nama, alamat, telepon), daftar kru tetap, minimal foto/kru/peserta briefing, peran wajib per layanan, batas angin (stop-work otomatis), backup & restore, pasang di HP.
 
 ## Cara membuka / How to open
 **Paling mudah:** buka `dist/scs-ops.html` (satu file, semua sudah di dalamnya).
@@ -26,7 +32,7 @@ Panduan yang sama ada di dalam aplikasi: menu **Backup → Pasang di HP**.
 - `vendor/jspdf.umd.min.js` — pembuat PDF (gratis, lisensi MIT)
 - `dist/scs-ops.html` — versi satu file (`node build.mjs` untuk membuat ulang)
 - `example-output/` — proyek contoh: PDF (ID & EN), file backup, tangkapan layar
-- `tests/e2e.cjs` — uji otomatis 5 langkah; `tests/mobile.cjs` — uji HP (server lokal di :8765, atau `BASE=https://vinkane30.github.io/scs-ops/` untuk menguji versi online)
+- `tests/e2e.cjs` — uji otomatis 5 langkah; `tests/features.cjs` — demo, tombol ubah, pengaturan; `tests/mobile.cjs` — uji HP (server lokal di :8765, atau `BASE=https://vinkane30.github.io/scs-ops/` untuk menguji versi online)
 - `icons/` — ikon aplikasi untuk iPhone & Android
 
 ## Data

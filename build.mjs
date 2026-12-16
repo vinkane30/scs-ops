@@ -8,7 +8,7 @@ html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', '')
   .replace(/(href|src)="(icons\/[\w-]+\.png)"/g, (m, a, f) => `${a}="data:image/png;base64,${readFileSync(new URL('./' + f, import.meta.url)).toString('base64')}"`)
   .replace(/href="icon.svg"/g, `href="${icon}"`).replace('src="icon.svg"', `src="${icon}"`)
   .replace('<link rel="stylesheet" href="app.css">', () => `<style>\n${r('./app.css')}\n</style>`);
-for (const f of ['vendor/jspdf.umd.min.js', 'i18n.js', 'defaults.js', 'pdf.js', 'app.js']) {
+for (const f of ['vendor/jspdf.umd.min.js', 'i18n.js', 'defaults.js', 'pdf.js', 'demo.js', 'app.js']) {
   html = html.replace(`<script src="${f}"></script>`, () => `<script>\n${r('./' + f).replace(/<\/script/gi, '<\\/script')}\n</script>`);
 }
 mkdirSync(new URL('./dist/', import.meta.url), { recursive: true });

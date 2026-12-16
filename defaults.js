@@ -122,7 +122,7 @@
 
   const stopWork = [
     it('Hujan, petir atau badai', 'Rain, lightning or storm'),
-    it('Angin melebihi batas aman (drone: > 25 km/jam; kerja ketinggian: > 35 km/jam)', 'Wind above safe limit (drone: > 25 km/h; work at height: > 35 km/h)'),
+    it('Angin melebihi batas aman (batas per layanan ada di Pengaturan)', 'Wind above the safe limit (limits per service are in Settings)'),
     it('Izin tidak ada, tidak berlaku, atau kedaluwarsa', 'Permit missing, not valid, or expired'),
     it('Akses tidak aman atau tidak sesuai survei', 'Access unsafe or not as surveyed'),
     it('APD tidak lengkap atau rusak', 'PPE incomplete or damaged'),
@@ -135,4 +135,13 @@
   ];
 
   window.SCS_DEFAULTS = { equipment, sop, briefing, stopWork, version: 1 };
+
+  // Rules you can change in the app under Pengaturan / Settings.
+  window.SCS_PARAMS = {
+    company: { name: 'SCS', address: '', phone: '', email: '' },
+    minPhotos: 2, minCrew: 2, minAttendees: 2,
+    roles: { solar: ['supervisor', 'pilot'], building: ['supervisor'], deep: ['supervisor'] },
+    wind: { solar: 25, building: 35, deep: 0 }, windOk: false, windBy: '', // km/h; 0 = not checked. [VERIFY] until approved
+    roster: [],
+  };
 })();

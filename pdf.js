@@ -7,7 +7,7 @@
     .replace(/…/g, '...').replace(/•/g, '-').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '');
 
   async function build(p, ctx) {
-    const { t, lang, itemText, approvalOf } = ctx;
+    const { t, lang, itemText, approvalOf } = ctx; const co = (ctx.params && ctx.params.company) || {}; const coName = co.name || 'SCS Operations';
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 210, H = 297, M = 15, CW = W - 2 * M;
@@ -42,9 +42,10 @@
 
     // ---- title block
     doc.setFillColor.apply(doc, NAVY); doc.rect(0, 0, W, 30, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('SCS Operations', M, 13);
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text(clean(coName), M, 13);
     doc.setFontSize(12); doc.setFont('helvetica', 'normal'); doc.text(clean(t('reportTitle')), M, 21);
     doc.setFontSize(9); doc.text(clean(svcName), W - M, 13, { align: 'right' });
+    doc.setFontSize(7.5); [co.address, [co.phone, co.email].filter(Boolean).join(' · ')].filter(Boolean).forEach((ln, i) => doc.text(clean(ln), W - M, 19 + i * 4, { align: 'right' }));
     y = 36;
     if (p.example) { doc.setFillColor(255, 236, 179); doc.rect(M, y, CW, 9, 'F'); doc.setTextColor(120, 70, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(clean(t('exampleLong')), W / 2, y + 6, { align: 'center' }); y += 13; }
     text(p.name, { size: 15, bold: true, color: NAVY, after: 3 });
@@ -116,7 +117,7 @@
     const n = doc.getNumberOfPages(); const stamp = new Date().toLocaleString(loc);
     for (let i = 1; i <= n; i++) {
       doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor.apply(doc, GREY);
-      if (i > 1) { doc.text(clean('SCS Operations - ' + p.name), M, 9); if (p.example) { doc.setTextColor(150, 90, 0); doc.text(clean(t('example')), W - M, 9, { align: 'right' }); doc.setTextColor.apply(doc, GREY); } }
+      if (i > 1) { doc.text(clean(coName + ' - ' + p.name), M, 9); if (p.example) { doc.setTextColor(150, 90, 0); doc.text(clean(t('example')), W - M, 9, { align: 'right' }); doc.setTextColor.apply(doc, GREY); } }
       doc.text(clean(t('generated') + ': ' + stamp), M, H - 7);
       doc.text(clean(t('page') + ' ' + i + ' / ' + n), W - M, H - 7, { align: 'right' });
     }

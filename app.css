@@ -105,3 +105,17 @@ ol.sop { padding-left: 1.3rem; margin: 0; }
 #saved { position: fixed; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(150%); background: var(--navy); color: #fff; padding: .4rem 1rem; border-radius: 99px; font-size: .85rem; transition: transform .2s; z-index: 10; pointer-events: none; }
 #saved.show { transform: translateX(-50%) translateY(0); }
 legend { font-weight: 600; font-size: .9rem; }
+
+.editbar { position: sticky; top: 112px; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: .5rem; background: var(--amber-bg); border: 1px solid var(--amber); color: #6b4a00; font-weight: 600; border-radius: 10px; padding: .5rem .7rem; margin: .5rem 0; font-size: .9rem; }
+.steph .btn.small { margin-left: auto; }
+.phead .btn.small { margin-top: .4rem; }
+.projpanel { border: 2px solid var(--navy); }
+.stack { display: flex; flex-direction: column; gap: .35rem; margin-top: .6rem; } .stack .btn { justify-content: flex-start; } .stack small { margin: 0 0 .5rem; }
+.remind { background: var(--amber-bg); border: 1px solid var(--amber); border-radius: 10px; padding: .55rem .7rem; margin: .6rem 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-weight: 600; color: #6b4a00; }
+.updbar { position: fixed; left: .6rem; right: .6rem; bottom: calc(.6rem + env(safe-area-inset-bottom)); z-index: 20; background: var(--navy); color: #fff; border-radius: 12px; padding: .6rem .8rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.democard { border: 2px dashed var(--teal); }
+.guide summary { font-weight: 700; cursor: pointer; min-height: 32px; } .guide ol { padding-left: 1.3rem; margin: .5rem 0 0; } .guide li { margin: .3rem 0; }
+.roles { width: 100%; border-collapse: collapse; font-size: .9rem; } .roles th, .roles td { padding: .35rem .25rem; border-bottom: 1px solid #eef1f4; text-align: center; } .roles td:first-child, .roles th:first-child { text-align: left; }
+.roles input { width: 24px; height: 24px; min-height: 0; accent-color: var(--teal); }
+.roster-pick { width: auto; flex: 1; min-width: 180px; }
+.sect { margin-top: 1.4rem; } .center { text-align: center; }
